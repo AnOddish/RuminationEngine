@@ -15,7 +15,6 @@ Application::Application(Type type) : mType(type) {
         windowConfig.width = 1600;
         windowConfig.height = 900;
         windowConfig.resizable = true;
-        windowConfig.maximised = true;
     } else {
         windowConfig.title = "Game";
         windowConfig.width = 1280;
@@ -23,7 +22,7 @@ Application::Application(Type type) : mType(type) {
         windowConfig.resizable = true;
     }
     mWindowPtr = std::make_unique<Window>(windowConfig);
-    mRendererPtr = std::make_unique<Renderer>(mWindowPtr->GetNativeWindow());
+    mRendererPtr = std::make_unique<Renderer>(mWindowPtr->GetNativeWindow(), mType == Type::EDITOR);
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 }
@@ -48,6 +47,7 @@ void Application::Run(){
         for (auto& layer : mLayerStack) {
             layer->OnRender();
         }
+        mRendererPtr->EndFrame();
 
         if (mType == Type::EDITOR) {
             mImGuiContext.BeginFrame();
@@ -56,9 +56,13 @@ void Application::Run(){
             }
             mImGuiContext.EndFrame();
         }
-        mRendererPtr->EndFrame();
+        mRendererPtr->Present();
     }
 
     mImGuiContext.Shutdown();
     Logger::Shutdown();
+}
+
+void Application::PushLayer(std::unique_ptr<Layer> layer) {
+    mLayerStack.PushLayer(std::move(layer));
 }

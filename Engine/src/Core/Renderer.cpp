@@ -23,10 +23,18 @@ Renderer::Renderer(SDL_Window* window, const bool& editorMode) {
 }
 
 void Renderer::BeginFrame() {
+    // no ifs needed here since mViewTexturePtr defaults to nullptr
     SDL_SetRenderTarget(mRendererPtr, mViewportTexturePtr);
-
+    SDL_SetRenderDrawColor(mRendererPtr, 20, 20, 20, 255);
+    SDL_RenderClear(mRendererPtr);
 }
 void Renderer::EndFrame() {
+    if (mInEditorMode){
+        SDL_SetRenderTarget(mRendererPtr, nullptr);
+    }
+}
+
+void Renderer::Present() {
     SDL_RenderPresent(mRendererPtr);
 }
 

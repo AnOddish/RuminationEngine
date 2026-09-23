@@ -4,11 +4,11 @@ namespace RUM
 {
     struct WindowConfig {
         std::string title;
-        int width;
-        int height;
-        bool resizable;
-        bool maximised;
-        bool fullScreen;
+        int width = 0;
+        int height = 0;
+        bool resizable = false;
+        bool maximised = false;
+        bool fullScreen = false;
     };
 
     class Window{

@@ -11,10 +11,9 @@ void LayerStack::Clear() {
 }
 
 void LayerStack::PushLayer(std::unique_ptr<Layer> layer) {
-
+    layer->OnAttach();
     mLayers.push_back(std::move(layer));
 
-    layer->OnAttach();
 }
 
 void LayerStack::PopLayer(Layer* layer) {

@@ -24,6 +24,8 @@ namespace RUM{
         Renderer& GetRenderer() {
             return *mRendererPtr.get();
         }
+
+        void PushLayer(std::unique_ptr<Layer> layer);
         
     private:
         LayerStack mLayerStack;

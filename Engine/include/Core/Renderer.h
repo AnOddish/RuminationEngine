@@ -8,6 +8,7 @@ namespace RUM{
 
         void BeginFrame();
         void EndFrame();
+        void Present();
 
         void ResizeViewport(const int& width, const int& height);
 
