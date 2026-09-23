@@ -10,5 +10,7 @@ public:
     void OnImGuiRender() override;
 
 private:
+    void Viewport();
+
     RUM::Renderer& renderer;
 };

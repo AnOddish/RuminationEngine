@@ -31,8 +31,6 @@ void RUM::ImGuiContext::Shutdown() {
 }
 
 void RUM::ImGuiContext::BeginFrame() {
-    SDL_SetRenderDrawColor(mRendererPtr, 20, 20, 20, 255);
-    SDL_RenderClear(mRendererPtr);
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();

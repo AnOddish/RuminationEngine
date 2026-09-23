@@ -1,12 +1,13 @@
 #include <EntryPoint.h>
 
-#include <iostream>
+#include <LayerStack/GameLayer.h>
 
 #include "EditorLayer.h"
 
 class EditorApp : public RUM::Application {
 public:
     EditorApp(Application::Type type) : Application(type){
+        PushLayer(std::make_unique<RUM::GameLayer>(GetRenderer()));
         PushLayer(std::make_unique<EditorLayer>(GetRenderer()));
     }
 };

@@ -10,6 +10,7 @@ target_sources(Engine PRIVATE
     src/Core/Renderer.cpp
     src/Core/ImGuiContext.cpp
     src/LayerStack/LayerStack.cpp
+    src/LayerStack/GameLayer.cpp
 )
 
 target_include_directories(Engine PUBLIC ${Engine_SOURCE_DIR}/include)

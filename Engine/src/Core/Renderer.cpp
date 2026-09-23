@@ -29,9 +29,11 @@ void Renderer::BeginFrame() {
     SDL_RenderClear(mRendererPtr);
 }
 void Renderer::EndFrame() {
-    if (mInEditorMode){
-        SDL_SetRenderTarget(mRendererPtr, nullptr);
-    }
+    if (!mInEditorMode) 
+        return;
+    SDL_SetRenderTarget(mRendererPtr, nullptr);
+    SDL_SetRenderDrawColor(mRendererPtr, 20, 20, 20, 255);
+    SDL_RenderClear(mRendererPtr);
 }
 
 void Renderer::Present() {
@@ -43,4 +45,30 @@ Renderer::~Renderer() {
     if (mInEditorMode) {
         SDL_DestroyTexture(mViewportTexturePtr);
     }
+}
+
+void Renderer::ResizeViewport(const int& width, const int& height) {
+    // a few early returns
+    if (!mInEditorMode)
+        return;
+
+    if (width <= 0 || height <= 0)
+        return;
+
+    if (width == mViewportWidth &&
+        height == mViewportHeight)
+        return;
+
+    SDL_DestroyTexture(mViewportTexturePtr);
+
+    mViewportTexturePtr = SDL_CreateTexture(
+        mRendererPtr,
+        SDL_PIXELFORMAT_RGBA8888,
+        SDL_TEXTUREACCESS_TARGET,
+        width,
+        height
+    );
+
+    mViewportWidth = width;
+    mViewportHeight = height;
 }
