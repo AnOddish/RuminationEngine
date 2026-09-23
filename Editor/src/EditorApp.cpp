@@ -4,11 +4,11 @@
 
 class EditorApp : public RUM::Application {
 public:
-    EditorApp() {
-        std::cout << "Hello from Editor Class" << std::endl;
+    EditorApp(Application::Type type) : Application(type){
+
     }
 };
 
 RUM::Application* RUM::CreateApplication() {
-    return new EditorApp();
+    return new EditorApp(Application::Type::EDITOR);
 }

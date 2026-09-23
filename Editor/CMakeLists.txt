@@ -13,5 +13,3 @@ target_link_libraries(Editor PUBLIC
     imgui
     Engine
 )
-
-target_compile_definitions(Editor PUBLIC EDITOR)

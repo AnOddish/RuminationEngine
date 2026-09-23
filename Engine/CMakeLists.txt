@@ -2,13 +2,18 @@ project(Engine LANGUAGES CXX)
 
 add_library(Engine STATIC)
 
-target_precompile_headers(Engine PRIVATE ${Engine_SOURCE_DIR}/include/pch.h)
+target_precompile_headers(Engine PUBLIC ${Engine_SOURCE_DIR}/include/pch.h)
 
 target_sources(Engine PRIVATE
     src/Core/Application.cpp
+    src/Core/Window.cpp
+    src/Core/Renderer.cpp
+    src/LayerStack/LayerStack.cpp
 )
 
 target_include_directories(Engine PUBLIC ${Engine_SOURCE_DIR}/include)
+
+target_compile_features(Engine PUBLIC cxx_std_23)
 
 target_link_libraries(Engine PUBLIC
     SDL3::SDL3
