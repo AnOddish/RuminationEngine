@@ -2,9 +2,6 @@
 
 #include <iostream>
 
-#define SDL_MAIN_HANDLED
-#include <SDL3/SDL.h>
-
 using namespace RUM;
 
 Application::Application() {
