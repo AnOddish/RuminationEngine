@@ -1,12 +1,15 @@
 cmake_minimum_required(VERSION 3.28)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 include(FetchContent)
 
-FetchContext_Declare(
+FetchContent_Declare(
     SDL3
     GIT_REPOSITORY "https://github.com/libsdl-org/SDL.git"
     GIT_TAG release-3.4.16
 )
+FetchContent_MakeAvailable(SDL3)
 
 include(imgui.cmake)
 
