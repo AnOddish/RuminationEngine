@@ -5,9 +5,16 @@ namespace RUM{
     public:
         Renderer(SDL_Window* window, const bool& editorMode);
         ~Renderer();
-        
+
+        void BeginFrame();
+        void EndFrame();
 
         void ResizeViewport(const int& width, const int& height);
+
+        SDL_Renderer* GetRenderer() const {
+            return mRendererPtr;
+        }
+
         SDL_Texture* GetViewportTexture() const {
             return mViewportTexturePtr;
         }

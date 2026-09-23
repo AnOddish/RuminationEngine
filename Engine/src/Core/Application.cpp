@@ -24,9 +24,41 @@ Application::Application(Type type) : mType(type) {
     }
     mWindowPtr = std::make_unique<Window>(windowConfig);
     mRendererPtr = std::make_unique<Renderer>(mWindowPtr->GetNativeWindow());
+
+    mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 }
 
 void Application::Run(){
+    bool quit = false;
 
+    SDL_Event event;
+    while (!quit) {
+        while (SDL_PollEvent(&event)){
+            mImGuiContext.ProcessEvent(event);
+            if (event.type == SDL_EVENT_QUIT) {
+                quit = true;
+            }
+        }
+
+        for (auto& layer : mLayerStack) {
+            layer->OnUpdate(0.f);
+        }
+
+        mRendererPtr->BeginFrame();
+        for (auto& layer : mLayerStack) {
+            layer->OnRender();
+        }
+
+        if (mType == Type::EDITOR) {
+            mImGuiContext.BeginFrame();
+            for (auto& layer : mLayerStack) {
+                layer->OnImGuiRender();
+            }
+            mImGuiContext.EndFrame();
+        }
+        mRendererPtr->EndFrame();
+    }
+
+    mImGuiContext.Shutdown();
     Logger::Shutdown();
 }

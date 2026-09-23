@@ -22,6 +22,14 @@ Renderer::Renderer(SDL_Window* window, const bool& editorMode) {
     }
 }
 
+void Renderer::BeginFrame() {
+    SDL_SetRenderTarget(mRendererPtr, mViewportTexturePtr);
+
+}
+void Renderer::EndFrame() {
+    SDL_RenderPresent(mRendererPtr);
+}
+
 Renderer::~Renderer() {
     SDL_DestroyRenderer(mRendererPtr);
     if (mInEditorMode) {

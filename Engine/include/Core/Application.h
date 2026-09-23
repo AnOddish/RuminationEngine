@@ -2,6 +2,7 @@
 
 #include "Core/Window.h"
 #include "Core/Renderer.h"
+#include "Core/ImGuiContext.h"
 
 #include "LayerStack/LayerStack.h"
 
@@ -26,6 +27,7 @@ namespace RUM{
         
     private:
         LayerStack mLayerStack;
+        ImGuiContext mImGuiContext;
 
         std::unique_ptr<Window> mWindowPtr;
         std::unique_ptr<Renderer> mRendererPtr;

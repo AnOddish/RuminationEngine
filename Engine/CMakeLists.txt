@@ -8,6 +8,7 @@ target_sources(Engine PRIVATE
     src/Core/Application.cpp
     src/Core/Window.cpp
     src/Core/Renderer.cpp
+    src/Core/ImGuiContext.cpp
     src/LayerStack/LayerStack.cpp
 )
 
