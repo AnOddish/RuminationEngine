@@ -26,6 +26,8 @@ Application::Application(Type type) : mType(type) {
     mProjectManager = ProjectManager(mWindowPtr.get());
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
+
+    mScenePtr = std::make_unique<Scene>();
 }
 
 void Application::Run(){

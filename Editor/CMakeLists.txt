@@ -7,6 +7,7 @@ target_sources(Editor PUBLIC
     src/EditorLayer.cpp
     src/Widgets/Viewport.cpp
     src/Widgets/Toolbar.cpp
+    src/Widgets/Hierarchy.cpp
 )
 
 target_include_directories(Editor PUBLIC ${Editor_SOURCE_DIR}/include)

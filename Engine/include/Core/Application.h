@@ -4,6 +4,7 @@
 #include "Core/Renderer.h"
 #include "Core/ImGuiContext.h"
 #include "Core/ProjectManager.h"
+#include "SceneManagement/Scene.h"
 
 #include "LayerStack/LayerStack.h"
 
@@ -29,6 +30,10 @@ namespace RUM{
             return mProjectManager;
         }
 
+        Scene& GetScene() {
+            return *mScenePtr.get();
+        }
+
         void PushLayer(std::unique_ptr<Layer> layer);
         
     private:
@@ -38,5 +43,6 @@ namespace RUM{
 
         std::unique_ptr<Window> mWindowPtr;
         std::unique_ptr<Renderer> mRendererPtr;
+        std::unique_ptr<Scene> mScenePtr;
     };
 }

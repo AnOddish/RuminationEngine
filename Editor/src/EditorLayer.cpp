@@ -4,12 +4,15 @@
 
 #include "Widgets/Viewport.h"
 #include "Widgets/Toolbar.h"
+#include "Widgets/Hierarchy.h"
 
-EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager) : renderer(renderer), projectManager(projectManager) {}
+EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager, RUM::Scene& scene) 
+    : renderer(renderer), projectManager(projectManager), scene(scene) {}
 
 void EditorLayer::OnAttach() {
     mWidgets.push_back(std::make_unique<Viewport>(renderer));  
-    mWidgets.push_back(std::make_unique<Toolbar>(projectManager)); 
+    mWidgets.push_back(std::make_unique<Toolbar>(projectManager));
+    mWidgets.push_back(std::make_unique<Hierarchy>(scene));
 }
 
 void EditorLayer::OnImGuiRender(){
