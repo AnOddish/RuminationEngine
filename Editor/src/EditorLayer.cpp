@@ -2,8 +2,6 @@
 
 #include <imgui.h>
 
-#include <Core/Logger.h>
-
 EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager) : renderer(renderer), projectManager(projectManager) {}
 
 void EditorLayer::OnImGuiRender(){
@@ -30,7 +28,8 @@ void EditorLayer::Toolbar(){
                 newProjectMenu = true;
             }
             if(ImGui::MenuItem("Open")) {
-                
+                auto project = projectManager.FolderOpenDialogue();
+                projectManager.OpenProject(project);
             }
 
 
@@ -61,7 +60,6 @@ void EditorLayer::NewPopup(){
         if (ImGui::Button("Submit"))
         {
             projectManager.NewProject(newProjectPath, nameString);
-            RUM::Logger::Log(RUM::Logger::LOG, "{}", newProjectPath.string());
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();

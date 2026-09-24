@@ -24,4 +24,6 @@ target_link_libraries(Engine
     imgui
 PRIVATE
     nlohmann_json::nlohmann_json
+    glm::glm
+    EnTT::EnTT
 )
