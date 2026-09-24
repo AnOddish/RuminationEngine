@@ -8,6 +8,7 @@ class GameRuntime : public RUM::Application{
 public:
     GameRuntime(Application::Type type) : Application(type) {
         PushLayer(std::make_unique<RUM::GameLayer>(GetRenderer()));
+        GetProjectManager().OpenProject(std::filesystem::current_path());
     }
 };
 

@@ -35,3 +35,7 @@ Window::Window(const WindowConfig& config) {
 Window::~Window() {
     SDL_DestroyWindow(mWindowPtr);
 }
+
+void Window::RenameWindow(std::string newName) {
+    SDL_SetWindowTitle(mWindowPtr, newName.c_str());
+}

@@ -27,6 +27,8 @@ namespace RUM
         int GetHeight() const {
             return mHeight;
         }
+
+        void RenameWindow(std::string newName);
     
     private:
         SDL_Window* mWindowPtr;

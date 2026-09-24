@@ -23,6 +23,7 @@ Application::Application(Type type) : mType(type) {
     }
     mWindowPtr = std::make_unique<Window>(windowConfig);
     mRendererPtr = std::make_unique<Renderer>(mWindowPtr->GetNativeWindow(), mType == Type::EDITOR);
+    mProjectManager = ProjectManager(mWindowPtr.get());
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 }

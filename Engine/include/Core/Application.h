@@ -3,6 +3,7 @@
 #include "Core/Window.h"
 #include "Core/Renderer.h"
 #include "Core/ImGuiContext.h"
+#include "Core/ProjectManager.h"
 
 #include "LayerStack/LayerStack.h"
 
@@ -24,12 +25,16 @@ namespace RUM{
         Renderer& GetRenderer() {
             return *mRendererPtr.get();
         }
+        ProjectManager& GetProjectManager() {
+            return mProjectManager;
+        }
 
         void PushLayer(std::unique_ptr<Layer> layer);
         
     private:
         LayerStack mLayerStack;
         ImGuiContext mImGuiContext;
+        ProjectManager mProjectManager;
 
         std::unique_ptr<Window> mWindowPtr;
         std::unique_ptr<Renderer> mRendererPtr;
