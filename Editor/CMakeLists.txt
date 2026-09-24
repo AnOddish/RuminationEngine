@@ -5,6 +5,8 @@ add_executable(Editor)
 target_sources(Editor PUBLIC 
     src/EditorApp.cpp
     src/EditorLayer.cpp
+    src/Widgets/Viewport.cpp
+    src/Widgets/Toolbar.cpp
 )
 
 target_include_directories(Editor PUBLIC ${Editor_SOURCE_DIR}/include)

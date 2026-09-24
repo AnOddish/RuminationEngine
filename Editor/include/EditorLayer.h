@@ -1,25 +1,24 @@
 #pragma once
 
+#include <memory>
 #include <LayerStack/Layer.h>
 #include <Core/Renderer.h>
 #include <Core/ProjectManager.h>
 #include <Core/ProjectManager.h>
+#include "Widgets/Widget.h"
 
 class EditorLayer : public RUM::Layer{
 public:
     EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager);
 
+    void OnAttach() override;
     void OnImGuiRender() override;
 
 private:
-    void Viewport();
-    void Toolbar();
 
-    void NewPopup();
 
     RUM::Renderer& renderer;
     RUM::ProjectManager& projectManager;
-    char nameString[128] = "";
-    std::filesystem::path newProjectPath;
+    std::vector<std::unique_ptr<Widget>> mWidgets;
 
 };
