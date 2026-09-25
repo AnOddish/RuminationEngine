@@ -12,7 +12,7 @@ EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectMa
 void EditorLayer::OnAttach() {
     mWidgets.push_back(std::make_unique<Viewport>(renderer));  
     mWidgets.push_back(std::make_unique<Toolbar>(projectManager));
-    mWidgets.push_back(std::make_unique<Hierarchy>(scene));
+    mWidgets.push_back(std::make_unique<Hierarchy>(scene, &selectedEntity));
 }
 
 void EditorLayer::OnImGuiRender(){

@@ -22,5 +22,5 @@ private:
     RUM::Scene& scene;
     RUM::ProjectManager& projectManager;
     std::vector<std::unique_ptr<Widget>> mWidgets;
-
+    entt::entity selectedEntity;
 };
