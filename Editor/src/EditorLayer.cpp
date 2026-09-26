@@ -5,6 +5,7 @@
 #include "Widgets/Viewport.h"
 #include "Widgets/Toolbar.h"
 #include "Widgets/Hierarchy.h"
+#include "Widgets/Inspector.h"
 
 EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager, RUM::Scene& scene) 
     : renderer(renderer), projectManager(projectManager), scene(scene) {}
@@ -13,6 +14,7 @@ void EditorLayer::OnAttach() {
     mWidgets.push_back(std::make_unique<Viewport>(renderer));  
     mWidgets.push_back(std::make_unique<Toolbar>(projectManager));
     mWidgets.push_back(std::make_unique<Hierarchy>(scene, &selectedEntity));
+    mWidgets.push_back(std::make_unique<Inspector>(scene, &selectedEntity));
 }
 
 void EditorLayer::OnImGuiRender(){

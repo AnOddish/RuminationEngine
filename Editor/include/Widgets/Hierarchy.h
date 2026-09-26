@@ -2,7 +2,6 @@
 #include "Widgets/Widget.h"
 #include <list>
 #include <SceneManagement/Scene.h>
-#include <SceneManagement/Components.h>
 
 class Hierarchy : public Widget{
 public:
