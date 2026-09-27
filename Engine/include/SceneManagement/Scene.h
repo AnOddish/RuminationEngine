@@ -6,6 +6,7 @@
 namespace RUM{
     class Scene {
     public:
+        Scene();
         Registry mRegistry;
 
     private:

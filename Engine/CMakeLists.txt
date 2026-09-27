@@ -25,7 +25,7 @@ target_link_libraries(Engine
     SDL3::SDL3
     imgui
     EnTT::EnTT
+    glm::glm
 PRIVATE
     nlohmann_json::nlohmann_json
-    glm::glm
 )

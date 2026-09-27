@@ -1,6 +1,7 @@
 #include "Widgets/Inspector.h"
 
 #include <SceneManagement/Components.h>
+#include <glm/gtc/type_ptr.hpp>
 
 Inspector::Inspector(RUM::Scene& scene, entt::entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
 
@@ -20,6 +21,11 @@ void Inspector::OnImGuiRender() {
     if (ImGui::Button("Delete")){
         scene.mRegistry.Destroy(*selectedEntity);
     }
+    DrawAllComponents();
+    ImGui::Separator();
+    if (ImGui::Button("Add Component")){
+        ImGui::OpenPopup("AddComponent");
+    }
 
     if (ImGui::BeginPopup("RenameEntity")) {
         ImGui::InputTextWithHint("##EntityRename", "new Name", renameBuffer, sizeof(renameBuffer));
@@ -30,5 +36,75 @@ void Inspector::OnImGuiRender() {
         }
         ImGui::EndPopup();
     }
+
+    if (ImGui::BeginPopup("AddComponent")){
+        const auto& components = scene.mRegistry.GetRegisteredComponents();
+        ImGui::SeparatorText("Components");
+        for (const auto& component : components) {
+            if (ImGui::Selectable(component.second.name.c_str())){
+                scene.mRegistry.AddComponent(*selectedEntity, component.second.name);
+            }
+        }
+        ImGui::EndPopup();
+    }
     ImGui::End();
+}
+
+void Inspector::DrawAllComponents() {
+    for (auto& [id, info] : scene.mRegistry.GetRegisteredComponents()) {
+        if (!info.has(scene.mRegistry.mRegistry, *selectedEntity)) {
+            continue;
+        }
+
+        entt::meta_any component = info.get(scene.mRegistry.mRegistry, *selectedEntity);
+
+        if (!component){
+            continue;
+        }
+        if (ImGui::CollapsingHeader(info.name.c_str())) {
+            DrawComponent(component);
+            std::string label = "Remove##" + std::to_string(id);
+            if (ImGui::Button(label.c_str())) {
+                info.remove(scene.mRegistry.mRegistry, *selectedEntity);
+            }
+        }
+    }
+}
+
+void Inspector::DrawComponent(entt::meta_any& component) {
+    entt::meta_type type = component.type();
+
+    for (auto&& [id, data] : type.data()) {
+        entt::meta_any value = data.get(component);
+        
+        if (!value) {
+            continue;
+        }
+
+        DrawValue(id, data, value);
+    }
+}
+
+void Inspector::DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any& value) {
+    std::string label{data.name()};
+
+    if (label.empty()) {
+        label = "Unnamed";
+    }
+    std::string imguiLabel = label + "##" + std::to_string(id);
+
+    entt::meta_type type = value.type();
+    if (type == entt::resolve<float>()) {
+        float& val = value.cast<float&>();
+        ImGui::DragFloat(imguiLabel.c_str(), &val);
+    } else if (type == entt::resolve<int>()) {
+        int& val = value.cast<int&>();
+        ImGui::DragInt(imguiLabel.c_str(), &val);
+    } else if (type == entt::resolve<bool>()) {
+        bool& val = value.cast<bool&>();
+        ImGui::Checkbox(imguiLabel.c_str(), &val);
+    } else if (type == entt::resolve<glm::vec2>()) {
+        glm::vec2& val = value.cast<glm::vec2&>();
+        ImGui::DragFloat2(imguiLabel.c_str(), glm::value_ptr(val));
+    }
 }

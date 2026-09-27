@@ -80,6 +80,5 @@ void Hierarchy::OnImGuiRender() {
             it++;
         }
     }
-
     ImGui::End();
 }

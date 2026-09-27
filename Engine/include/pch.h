@@ -7,9 +7,12 @@
 #include <filesystem>
 #include <mutex>
 #include <atomic>
+#include <functional>
 
 #define SDL_MAIN_NOIMPL
 #include <SDL3/SDL.h>
 
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui.h>
+
+#include <glm/glm.hpp>

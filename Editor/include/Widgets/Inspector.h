@@ -12,4 +12,8 @@ private:
     RUM::Scene& scene;
     entt::entity* selectedEntity;
     char renameBuffer[128] = "";
+
+    void DrawAllComponents();
+    void DrawComponent(entt::meta_any& component);
+    void DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any& value);
 };
