@@ -4,6 +4,7 @@
 #include "Core/Renderer.h"
 #include "Core/ImGuiContext.h"
 #include "Core/ProjectManager.h"
+#include "Core/AssetManager.h"
 #include "SceneManagement/Scene.h"
 
 #include "LayerStack/LayerStack.h"
@@ -44,5 +45,6 @@ namespace RUM{
         std::unique_ptr<Window> mWindowPtr;
         std::unique_ptr<Renderer> mRendererPtr;
         std::unique_ptr<Scene> mScenePtr;
+        std::unique_ptr<AssetManager> mAssetManagerPtr;
     };
 }

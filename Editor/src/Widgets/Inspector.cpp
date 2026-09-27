@@ -1,5 +1,6 @@
 #include "Widgets/Inspector.h"
 
+
 #include <SceneManagement/Components.h>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -106,5 +107,34 @@ void Inspector::DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any
     } else if (type == entt::resolve<glm::vec2>()) {
         glm::vec2& val = value.cast<glm::vec2&>();
         ImGui::DragFloat2(imguiLabel.c_str(), glm::value_ptr(val));
+    } else if (type == entt::resolve<RUM::AssetID>()) {
+        RUM::AssetID& val = value.cast<RUM::AssetID&>();
+        DrawImage(val);
+    }
+}
+
+void Inspector::DrawImage(RUM::AssetID& asset) {
+    SDL_Texture* tex = RUM::AssetManager::GetTexture(asset);
+    ImGui::Image(tex, {100.f, 100.f}); 
+    ImGui::SameLine();
+    std::string buttonName;
+    if (asset.fileName.empty()) {
+        buttonName = "No Texture selected";
+    } else {
+        buttonName = asset.fileName + "##" + std::to_string(asset.id);
+    }
+    if (ImGui::Button(buttonName.c_str())) {
+        ImGui::OpenPopup("TexturePicker");
+    };
+
+    if (ImGui::BeginPopup("TexturePicker")){
+        ImGui::SeparatorText("Select a texture");
+        for (auto& pickableAsset : RUM::AssetManager::GetAssetIDs()) {
+            if(ImGui::Selectable(pickableAsset.fileName.c_str())){
+                asset = pickableAsset;
+                ImGui::CloseCurrentPopup();
+            }
+        }
+        ImGui::EndPopup();
     }
 }

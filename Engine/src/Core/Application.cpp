@@ -28,6 +28,9 @@ Application::Application(Type type) : mType(type) {
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 
     mScenePtr = std::make_unique<Scene>();
+
+    mAssetManagerPtr = std::make_unique<AssetManager>(GetRenderer());
+    mAssetManagerPtr->RegisterInstance(mAssetManagerPtr.get());
 }
 
 void Application::Run(){

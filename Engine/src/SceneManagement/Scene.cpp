@@ -23,4 +23,11 @@ Scene::Scene() {
         .data<&CameraComponent::mainCamera, entt::as_ref_t>("main"_hs, "Is main camera");
     
     mRegistry.RegisterComponent<CameraComponent>("Camera Component");
+
+    entt::meta_factory<TextureComponent>() 
+        .type("Texture Component")
+        .data<&TextureComponent::texture, entt::as_ref_t>("texture"_hs, "Texture")
+        .data<&TextureComponent::layer, entt::as_ref_t>("layer"_hs, "Render Layer");
+
+    mRegistry.RegisterComponent<TextureComponent>("Texture Component");
 }

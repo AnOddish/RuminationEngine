@@ -8,6 +8,7 @@
 #include <mutex>
 #include <atomic>
 #include <functional>
+#include <unordered_map>
 
 #define SDL_MAIN_NOIMPL
 #include <SDL3/SDL.h>

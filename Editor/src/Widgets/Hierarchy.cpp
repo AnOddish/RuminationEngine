@@ -5,13 +5,7 @@
 #include <algorithm>
 #include <iterator>
 
-Hierarchy::Hierarchy(RUM::Scene& scene, entt::entity* selectedEntity) : scene(scene), selectedEntity(selectedEntity) {
-    for (int i = 0; i < 10; i++) {
-        entt::entity entity = scene.mRegistry.CreateEntity();
-        scene.mRegistry.AddComponent<RUM::TagComponent>(entity, std::to_string(i));
-    }
-
-}
+Hierarchy::Hierarchy(RUM::Scene& scene, entt::entity* selectedEntity) : scene(scene), selectedEntity(selectedEntity) { }
 
 void Hierarchy::OnImGuiRender() {
     // add any new entities

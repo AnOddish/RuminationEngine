@@ -4,7 +4,6 @@
 #include <LayerStack/Layer.h>
 #include <Core/Renderer.h>
 #include <Core/ProjectManager.h>
-#include <Core/ProjectManager.h>
 #include <SceneManagement/Scene.h>
 #include "Widgets/Widget.h"
 
