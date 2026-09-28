@@ -1,6 +1,6 @@
 #include "Widgets/Hierarchy.h"
 
-#include <SceneManagement/Components.h>
+#include <SceneManagement/ECS/Components.h>
 
 #include <algorithm>
 #include <iterator>

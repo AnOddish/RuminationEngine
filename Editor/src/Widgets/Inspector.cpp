@@ -1,7 +1,7 @@
 #include "Widgets/Inspector.h"
 
 
-#include <SceneManagement/Components.h>
+#include <SceneManagement/ECS/Components.h>
 #include <glm/gtc/type_ptr.hpp>
 
 Inspector::Inspector(RUM::Scene& scene, entt::entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}

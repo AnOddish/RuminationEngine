@@ -8,7 +8,7 @@
 namespace RUM{
     // uhh this struct exists to make reflection easier :3
     struct AssetID {
-        std::uint64_t id;
+        std::uint64_t id = 0;
         std::string fileName;
 
         bool operator==(const AssetID&) const = default;

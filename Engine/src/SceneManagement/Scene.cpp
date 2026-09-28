@@ -1,6 +1,6 @@
 #include "SceneManagement/Scene.h"  
 
-#include "SceneManagement/Components.h"
+#include "SceneManagement/ECS/Components.h"
 
 #include <entt/entt.hpp>
 
@@ -8,7 +8,7 @@ using namespace RUM;
 
 using namespace entt::literals;
 
-Scene::Scene() {
+Scene::Scene(Renderer& renderer) : renderer(renderer) {
     entt::meta_factory<TransformComponent>()
         .type("Transform Component"_hs)
         .data<&TransformComponent::position, entt::as_ref_t>("position"_hs, "Position")
@@ -30,4 +30,28 @@ Scene::Scene() {
         .data<&TextureComponent::layer, entt::as_ref_t>("layer"_hs, "Render Layer");
 
     mRegistry.RegisterComponent<TextureComponent>("Texture Component");
+}
+
+void Scene::Update(float dt) {
+    for (auto& system : mSystems) {
+        system->Update(dt);
+    }
+}
+
+void Scene::Render(){
+    auto view = mRegistry.GetView<TransformComponent, TextureComponent>();
+    for (auto& entity : view) {
+        auto* sdlRenderer = renderer.GetRenderer();
+        auto& transform = view.get<TransformComponent>(entity);
+        auto& texture = view.get<TextureComponent>(entity);
+
+        SDL_Texture* texturePtr = AssetManager::GetTexture(texture.texture);
+        float width, height; 
+        SDL_GetTextureSize(texturePtr, &width, &height);
+        SDL_FRect dst {
+            transform.position.x, transform.position.y,
+            width * transform.scale.x, height * transform.scale.y
+        };
+        SDL_RenderTextureRotated(sdlRenderer, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
+    }
 }

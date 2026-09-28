@@ -34,7 +34,7 @@ AssetID AssetManager::ImportTexture(std::filesystem::path path) {
     SDL_Surface* surface = SDL_CreateSurfaceFrom(
         width,
         height,
-        SDL_PIXELFORMAT_RGBA8888,
+        SDL_PIXELFORMAT_RGBA32,
         data,
         width * 4
     );
@@ -52,6 +52,11 @@ AssetID AssetManager::ImportTexture(std::filesystem::path path) {
 SDL_Texture* AssetManager::GetTexture(const AssetID& id){
     if (!sInstance) {
         Logger::LogTrace(Logger::ERROR, "Asset Manager not registed!");
+        return nullptr;
+    }
+
+    /// 0 is used for no texture
+    if (id.id == 0) {
         return nullptr;
     }
 
