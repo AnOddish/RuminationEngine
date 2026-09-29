@@ -6,39 +6,38 @@
 
 namespace RUM{
 
+    class Entity;
+
     struct ComponentInfo{
         std::string name;
 
-        std::function<void(entt::registry&, entt::entity)> add;
-        std::function<bool(entt::registry&, entt::entity)> has;
-        std::function<void(entt::registry&, entt::entity)> remove;
-        std::function<entt::meta_any(entt::registry&, entt::entity)> get;
+        std::function<void(Entity&)> add;
+        std::function<bool(Entity&)> has;
+        std::function<void(Entity&)> remove;
+        std::function<entt::meta_any(Entity&)> get;
     };
 
     class Registry{
     public:
-        entt::entity CreateEntity() {
-            return mRegistry.create();
-        }
+        Entity CreateEntity(std::string name);
 
-        void Destroy(entt::entity entity) {
-            mRegistry.destroy(entity);
-        } 
+        void Destroy(Entity entity);
 
         template <typename Component, typename... Args>
         Component& AddComponent(entt::entity entity, Args... args) {
             return mRegistry.emplace<Component>(entity, std::forward<Args>(args)...);
         }
 
-        void AddComponent(entt::entity entity, std::string name) {
-            ComponentInfo* component = FindComponentByName(name);
-            if (!component) {
-                return;
-            }
-            if (!component->has(mRegistry, entity)) {
-                component->add(mRegistry, entity);
-            }
-        }
+        void AddComponent(Entity entity, std::string name);
+        //  {
+        //     ComponentInfo* component = FindComponentByName(name);
+        //     if (!component) {
+        //         return;
+        //     }
+        //     if (!component->has(mRegistry, entity)) {
+        //         component->add(mRegistry, entity);
+        //     }
+        // }
 
         template <typename... Components>
         auto GetView(){
@@ -50,7 +49,7 @@ namespace RUM{
         }
 
         template <typename Component>
-        auto Get(entt::entity entity) {
+        Component& Get(entt::entity entity) {
             return mRegistry.get<Component>(entity);
         }
 
@@ -71,32 +70,33 @@ namespace RUM{
         }
 
         template <typename Component>
-        void RegisterComponent(const std::string& name) {
-            entt::id_type id = entt::type_hash<Component>::value();
-            ComponentInfo info {
-                .name = name,
-                .add = [](entt::registry& registry, entt::entity entity) {
-                    registry.emplace<Component>(entity);
-                },
-                .has = [](entt::registry& registry, entt::entity entity) {
-                    return registry.all_of<Component>(entity);
-                },
-                .remove = [](entt::registry& registry, entt::entity entity) {
-                    registry.remove<Component>(entity);
-                },
+        void RegisterComponent(const std::string& name);
+        //  {
+        //     entt::id_type id = entt::type_hash<Component>::value();
+        //     ComponentInfo info {
+        //         .name = name,
+        //         .add = [](entt::registry& registry, entt::entity entity) {
+        //             registry.emplace<Component>(entity);
+        //         },
+        //         .has = [](entt::registry& registry, entt::entity entity) {
+        //             return registry.all_of<Component>(entity);
+        //         },
+        //         .remove = [](entt::registry& registry, entt::entity entity) {
+        //             registry.remove<Component>(entity);
+        //         },
 
-                .get = [](entt::registry& registry, entt::entity entity) -> entt::meta_any {
-                    if (!registry.all_of<Component>(entity)) {
-                        return {};
-                    }
+        //         .get = [](entt::registry& registry, entt::entity entity) -> entt::meta_any {
+        //             if (!registry.all_of<Component>(entity)) {
+        //                 return {};
+        //             }
 
-                    return entt::forward_as_meta(
-                        registry.get<Component>(entity)
-                    );
-                }
-            };
-            mComponents.insert_or_assign(id, std::move(info));
-        }
+        //             return entt::forward_as_meta(
+        //                 registry.get<Component>(entity)
+        //             );
+        //         }
+        //     };
+        //     mComponents.insert_or_assign(id, std::move(info));
+        // }
 
         ComponentInfo* GetComponentInfo(entt::id_type id) {
             auto it = mComponents.find(id);
@@ -126,5 +126,6 @@ namespace RUM{
 
 
         std::unordered_map<entt::id_type, ComponentInfo> mComponents;
+        friend class Entity;
     };
 }

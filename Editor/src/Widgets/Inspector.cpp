@@ -2,19 +2,20 @@
 
 
 #include <SceneManagement/ECS/Components.h>
+#include <SceneManagement/ECS/Entity.h>
 #include <glm/gtc/type_ptr.hpp>
 
-Inspector::Inspector(RUM::Scene& scene, entt::entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
+Inspector::Inspector(RUM::Scene& scene, RUM::Entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
 
 void Inspector::OnImGuiRender() {
     
     ImGui::Begin("Inspector");
-    if (!scene.mRegistry.IsValid(*selectedEntity)){
+    if (!selectedEntity->IsValid()){
         ImGui::SeparatorText("No Entity Selected");
         ImGui::End();
         return;
     }
-    ImGui::SeparatorText(scene.mRegistry.Get<RUM::TagComponent>(*selectedEntity).tag.c_str());
+    ImGui::SeparatorText(selectedEntity->Get<RUM::TagComponent>().tag.c_str());
     if (ImGui::Button("Rename")) {
         ImGui::OpenPopup("RenameEntity");
     }
@@ -31,7 +32,7 @@ void Inspector::OnImGuiRender() {
     if (ImGui::BeginPopup("RenameEntity")) {
         ImGui::InputTextWithHint("##EntityRename", "new Name", renameBuffer, sizeof(renameBuffer));
         if (ImGui::IsItemDeactivatedAfterEdit()) {
-            scene.mRegistry.Patch<RUM::TagComponent>(*selectedEntity).tag = std::string(renameBuffer);
+            scene.mRegistry.Patch<RUM::TagComponent>(selectedEntity->GetHandle()).tag = std::string(renameBuffer);
             renameBuffer[0] = '\0';
             ImGui::CloseCurrentPopup();
         }
@@ -43,7 +44,8 @@ void Inspector::OnImGuiRender() {
         ImGui::SeparatorText("Components");
         for (const auto& component : components) {
             if (ImGui::Selectable(component.second.name.c_str())){
-                scene.mRegistry.AddComponent(*selectedEntity, component.second.name);
+                selectedEntity->AddComponent(component.second.name);
+                //scene.mRegistry.AddComponent(*selectedEntity, component.second.name);
             }
         }
         ImGui::EndPopup();
@@ -53,11 +55,11 @@ void Inspector::OnImGuiRender() {
 
 void Inspector::DrawAllComponents() {
     for (auto& [id, info] : scene.mRegistry.GetRegisteredComponents()) {
-        if (!info.has(scene.mRegistry.mRegistry, *selectedEntity)) {
+        if (!info.has(*selectedEntity)) {
             continue;
         }
 
-        entt::meta_any component = info.get(scene.mRegistry.mRegistry, *selectedEntity);
+        entt::meta_any component = info.get(*selectedEntity);
 
         if (!component){
             continue;
@@ -66,7 +68,7 @@ void Inspector::DrawAllComponents() {
             DrawComponent(component);
             std::string label = "Remove##" + std::to_string(id);
             if (ImGui::Button(label.c_str())) {
-                info.remove(scene.mRegistry.mRegistry, *selectedEntity);
+                info.remove(*selectedEntity);
             }
         }
     }

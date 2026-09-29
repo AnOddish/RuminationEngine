@@ -6,12 +6,12 @@
 
 class Inspector : public Widget {
 public:
-    Inspector(RUM::Scene& scene, entt::entity* currentEntity);
+    Inspector(RUM::Scene& scene, RUM::Entity* currentEntity);
 
     void OnImGuiRender() override;
 private:
     RUM::Scene& scene;
-    entt::entity* selectedEntity;
+    RUM::Entity* selectedEntity;
     char renameBuffer[128] = "";
 
     void DrawAllComponents();

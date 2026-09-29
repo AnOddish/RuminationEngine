@@ -5,6 +5,7 @@
 #include <Core/Renderer.h>
 #include <Core/ProjectManager.h>
 #include <SceneManagement/Scene.h>
+#include <SceneManagement/ECS/Entity.h>
 #include "Widgets/Widget.h"
 
 class EditorLayer : public RUM::Layer{
@@ -21,5 +22,5 @@ private:
     RUM::Scene& scene;
     RUM::ProjectManager& projectManager;
     std::vector<std::unique_ptr<Widget>> mWidgets;
-    entt::entity selectedEntity;
+    RUM::Entity selectedEntity;
 };

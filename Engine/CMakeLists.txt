@@ -10,11 +10,13 @@ target_sources(Engine PRIVATE
     src/Core/Renderer.cpp
     src/Core/ImGuiContext.cpp
     src/Core/ProjectManager.cpp
+    src/Core/AssetManager.cpp
 
     src/LayerStack/LayerStack.cpp
     src/LayerStack/GameLayer.cpp
+    
     src/SceneManagement/Scene.cpp
-    src/Core/AssetManager.cpp
+    src/SceneManagement/ECS/Registry.cpp
 )
 
 target_include_directories(Engine

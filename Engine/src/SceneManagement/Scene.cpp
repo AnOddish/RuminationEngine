@@ -1,6 +1,7 @@
 #include "SceneManagement/Scene.h"  
 
 #include "SceneManagement/ECS/Components.h"
+#include "SceneManagement/ECS/Entity.h"
 
 #include <entt/entt.hpp>
 

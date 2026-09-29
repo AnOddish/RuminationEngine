@@ -1,24 +1,27 @@
 #include "Widgets/Hierarchy.h"
 
 #include <SceneManagement/ECS/Components.h>
+#include <SceneManagement/ECS/Entity.h>
 
 #include <algorithm>
 #include <iterator>
 
-Hierarchy::Hierarchy(RUM::Scene& scene, entt::entity* selectedEntity) : scene(scene), selectedEntity(selectedEntity) { }
+Hierarchy::Hierarchy(RUM::Scene& scene, RUM::Entity* selectedEntity) : scene(scene), selectedEntity(selectedEntity) { }
 
 void Hierarchy::OnImGuiRender() {
     // add any new entities
     auto entityview = scene.mRegistry.GetView<RUM::TagComponent>();
     for (auto& entity : entityview){
-        auto it = std::find(entities.begin(), entities.end(), entity);
+        auto it = std::find_if(entities.begin(), entities.end(), [entity](const RUM::Entity& e) {
+            return e.GetHandle() == entity;
+        });
         if (it == entities.end()){
-            entities.push_back(entity);
+            entities.push_back(RUM::Entity(entity, &scene.mRegistry));
         }
     }
     // remove non valid entities from the list
-    std::erase_if(entities, [&](entt::entity& entity) {
-        return !scene.mRegistry.IsValid(entity);
+    std::erase_if(entities, [&](RUM::Entity& entity) {
+        return !entity.IsValid();
     });
 
     // the gui
@@ -31,16 +34,16 @@ void Hierarchy::OnImGuiRender() {
         ImGui::SeparatorText("Entity Name");
         ImGui::InputTextWithHint("##EntityCreate", "entity name goes here!", entityNameString, sizeof(entityNameString));
         if (ImGui::IsItemDeactivatedAfterEdit()) {
-            entt::entity newEntity = scene.mRegistry.CreateEntity();
-            scene.mRegistry.AddComponent<RUM::TagComponent>(newEntity, std::string(entityNameString));
+            RUM::Entity newEntity = scene.mRegistry.CreateEntity(std::string(entityNameString));
+            //scene.mRegistry.AddComponent<RUM::TagComponent>(newEntity, std::string(entityNameString));
             entityNameString[0] = '\0';
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
     }
     for (auto it = entities.begin(); it != entities.end();) {
-        std::string tag = scene.mRegistry.Get<RUM::TagComponent>(*it).tag;
-        ImGui::PushID(static_cast<int>(*it));
+        std::string tag = it->Get<RUM::TagComponent>().tag;
+        ImGui::PushID(static_cast<int>(it->GetHandle()));
 
         float buttonWidth = ImGui::GetFrameHeight();
         float spacing = ImGui::GetStyle().ItemSpacing.x;
