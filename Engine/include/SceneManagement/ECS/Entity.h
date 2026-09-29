@@ -56,4 +56,5 @@ namespace RUM{
     };
 }
 
+// forces the registry register components function to be compiled after entity exists
 #include "SceneManagement/ECS/Registry.inl"

@@ -1,5 +1,8 @@
 #pragma once
 
+/// this file exists to remove a circular depenedency since this needs to be able to access 
+/// the functions in the entity class for consistency
+
 namespace RUM{
 template<typename Component>
     void Registry::RegisterComponent(const std::string& name)
