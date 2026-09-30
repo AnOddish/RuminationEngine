@@ -13,6 +13,7 @@
 #define LOG_TEXT "\033[34m"
 #define DEFAULT_TEXT "\033[0m"
 #define SUCCESS_TEXT "\033[32m"
+#define LUA_TEXT "\033[36m"
 
 namespace RUM{
     /// @brief A static logger class
@@ -25,6 +26,7 @@ namespace RUM{
             WARNING, ///< <span style="color:#fff176;">■</span> for warnings
             ERROR, ///< <span style="color:#ef9a9a;">■</span> for errors
             SUCCESS, ///< <span style="color:#a5d6a7;">■</span> for success
+            LUA
         };
 
         /// @brief This intialises the logger thread
@@ -137,6 +139,10 @@ namespace RUM{
             case Severity::SUCCESS:
                 colour = SUCCESS_TEXT;
                 severityText = "SUCCESS";
+                break;
+            case Severity::LUA:
+                colour = LUA_TEXT;
+                severityText = "LUA";
                 break;
             default:
                 colour = DEFAULT_TEXT;

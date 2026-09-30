@@ -31,6 +31,8 @@ Application::Application(Type type) : mType(type) {
 
     mAssetManagerPtr = std::make_unique<AssetManager>(GetRenderer());
     mAssetManagerPtr->RegisterInstance(mAssetManagerPtr.get());
+
+    mLuaContextPtr = std::make_unique<LuaContext>();
 }
 
 void Application::Run(){

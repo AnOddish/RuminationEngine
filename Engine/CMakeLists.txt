@@ -18,8 +18,6 @@ target_sources(Engine PRIVATE
     src/SceneManagement/Scene.cpp
     src/SceneManagement/ECS/Registry.cpp
     src/Lua/LuaContext.cpp
-    src/SceneManagement/ECS/Entity.cpp
-    src/SceneManagement/ECS/Systems/LuaSystem.cpp
 )
 
 target_include_directories(Engine
