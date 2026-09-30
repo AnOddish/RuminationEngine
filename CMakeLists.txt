@@ -24,7 +24,17 @@ FetchContent_Declare(
     GIT_REPOSITORY "https://github.com/nlohmann/json.git"
     GIT_TAG v3.12.0
 )
-FetchContent_MakeAvailable(SDL3 json Entt glm)
+FetchContent_Declare(
+    sol2
+    GIT_REPOSITORY "https://github.com/ThePhD/sol2.git"
+    GIT_TAG c1f95a7
+)
+FetchContent_Declare(
+    LuaStatic
+    GIT_REPOSITORY "https://github.com/walterschell/Lua"
+    GIT_TAG v5.4.7
+)
+FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic)
 
 include(imgui.cmake)
 

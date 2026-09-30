@@ -17,6 +17,9 @@ target_sources(Engine PRIVATE
     
     src/SceneManagement/Scene.cpp
     src/SceneManagement/ECS/Registry.cpp
+    src/Lua/LuaContext.cpp
+    src/SceneManagement/ECS/Entity.cpp
+    src/SceneManagement/ECS/Systems/LuaSystem.cpp
 )
 
 target_include_directories(Engine
@@ -34,6 +37,8 @@ target_link_libraries(Engine
     imgui
     EnTT::EnTT
     glm::glm
+    lua_static
+    sol2::sol2
 PRIVATE
     nlohmann_json::nlohmann_json
 )
