@@ -5,6 +5,8 @@
 #include <SceneManagement/ECS/Entity.h>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <Core/ServiceLocator.h>
+
 Inspector::Inspector(RUM::Scene& scene, RUM::Entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
 
 void Inspector::OnImGuiRender() {
@@ -116,7 +118,8 @@ void Inspector::DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any
 }
 
 void Inspector::DrawImage(RUM::AssetID& asset) {
-    SDL_Texture* tex = RUM::AssetManager::GetTexture(asset);
+    auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
+    SDL_Texture* tex = assetManager.GetTexture(asset);
     ImGui::Image(tex, {100.f, 100.f}); 
     ImGui::SameLine();
     std::string buttonName;
@@ -131,7 +134,7 @@ void Inspector::DrawImage(RUM::AssetID& asset) {
 
     if (ImGui::BeginPopup("TexturePicker")){
         ImGui::SeparatorText("Select a texture");
-        for (auto& pickableAsset : RUM::AssetManager::GetAssetIDs()) {
+        for (auto& pickableAsset : assetManager.GetAssetIDs()) {
             if(ImGui::Selectable(pickableAsset.fileName.c_str())){
                 asset = pickableAsset;
                 ImGui::CloseCurrentPopup();

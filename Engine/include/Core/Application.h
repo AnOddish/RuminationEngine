@@ -25,13 +25,6 @@ namespace RUM{
     protected:
         Type mType;
 
-        Renderer& GetRenderer() {
-            return *mRendererPtr.get();
-        }
-        ProjectManager& GetProjectManager() {
-            return mProjectManager;
-        }
-
         Scene& GetScene() {
             return *mScenePtr.get();
         }
@@ -41,12 +34,12 @@ namespace RUM{
     private:
         LayerStack mLayerStack;
         ImGuiContext mImGuiContext;
-        ProjectManager mProjectManager;
+        std::shared_ptr<ProjectManager> mProjectManagerPtr;
 
-        std::unique_ptr<Window> mWindowPtr;
-        std::unique_ptr<Renderer> mRendererPtr;
-        std::unique_ptr<Scene> mScenePtr;
-        std::unique_ptr<AssetManager> mAssetManagerPtr;
-        std::unique_ptr<LuaContext> mLuaContextPtr;
+        std::shared_ptr<Window> mWindowPtr;
+        std::shared_ptr<Renderer> mRendererPtr;
+        std::shared_ptr<Scene> mScenePtr;
+        std::shared_ptr<AssetManager> mAssetManagerPtr;
+        std::shared_ptr<LuaContext> mLuaContextPtr;
     };
 }

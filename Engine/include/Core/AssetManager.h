@@ -37,17 +37,11 @@ namespace RUM
     // this is a singleton because it permeates throught the code alot further
     class AssetManager{
     public:
-        AssetManager(Renderer& renderer) : renderer(renderer) {}
-        void RegisterInstance(AssetManager* instance);
-
-        static AssetID ImportTexture(std::filesystem::path path); 
-        static SDL_Texture* GetTexture(const AssetID& id);
-        static std::vector<AssetID> GetAssetIDs();
+        AssetID ImportTexture(std::filesystem::path path); 
+        SDL_Texture* GetTexture(const AssetID& id);
+        std::vector<AssetID> GetAssetIDs();
     private:
         std::unordered_map<std::filesystem::path, AssetID> mTexturePaths;
         std::unordered_map<AssetID, SDL_Texture*> mTextures;
-
-        static AssetManager* sInstance;
-        Renderer& renderer;
     };
 } 

@@ -8,16 +8,16 @@
 #include "Widgets/Inspector.h"
 #include "Widgets/AssetViewer.h"
 
-EditorLayer::EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager, RUM::Scene& scene) 
-    : renderer(renderer), projectManager(projectManager), scene(scene), selectedEntity(entt::null, &scene.mRegistry) {
-    }
+EditorLayer::EditorLayer(RUM::Scene& scene) : scene(scene), selectedEntity(entt::null, &scene.mRegistry){
+
+}
 
 void EditorLayer::OnAttach() {
-    mWidgets.push_back(std::make_unique<Viewport>(renderer));  
-    mWidgets.push_back(std::make_unique<Toolbar>(projectManager));
+    mWidgets.push_back(std::make_unique<Viewport>());  
+    mWidgets.push_back(std::make_unique<Toolbar>());
     mWidgets.push_back(std::make_unique<Hierarchy>(scene, &selectedEntity));
     mWidgets.push_back(std::make_unique<Inspector>(scene, &selectedEntity));
-    mWidgets.push_back(std::make_unique<AssetViewer>(projectManager));
+    mWidgets.push_back(std::make_unique<AssetViewer>());
 
 }
 

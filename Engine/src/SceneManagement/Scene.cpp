@@ -2,6 +2,7 @@
 
 #include "SceneManagement/ECS/Components.h"
 #include "SceneManagement/ECS/Entity.h"
+#include "Core/ServiceLocator.h"
 
 #include <entt/entt.hpp>
 
@@ -9,7 +10,7 @@ using namespace RUM;
 
 using namespace entt::literals;
 
-Scene::Scene(Renderer& renderer) : renderer(renderer) {
+Scene::Scene(){
     entt::meta_factory<TransformComponent>()
         .type("Transform Component"_hs)
         .data<&TransformComponent::position, entt::as_ref_t>("position"_hs, "Position")
@@ -40,13 +41,14 @@ void Scene::Update(float dt) {
 }
 
 void Scene::Render(){
+    auto& renderer = ServiceLocator::Get<Renderer>();
     auto view = mRegistry.GetView<TransformComponent, TextureComponent>();
     for (auto& entity : view) {
         auto* sdlRenderer = renderer.GetRenderer();
         auto& transform = view.get<TransformComponent>(entity);
         auto& texture = view.get<TextureComponent>(entity);
 
-        SDL_Texture* texturePtr = AssetManager::GetTexture(texture.texture);
+        SDL_Texture* texturePtr = ServiceLocator::Get<AssetManager>().GetTexture(texture.texture);
         float width, height; 
         SDL_GetTextureSize(texturePtr, &width, &height);
         SDL_FRect dst {

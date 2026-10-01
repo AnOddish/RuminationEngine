@@ -1,6 +1,7 @@
 #include "Widgets/Toolbar.h"
 
-Toolbar::Toolbar(RUM::ProjectManager& projectManager) : projectManager (projectManager) {}
+#include <Core/ServiceLocator.h>
+#include <Core/ProjectManager.h>
 
 void Toolbar::OnImGuiRender() {
     bool newProjectMenu = false;
@@ -10,6 +11,7 @@ void Toolbar::OnImGuiRender() {
                 newProjectMenu = true;
             }
             if(ImGui::MenuItem("Open")) {
+                auto& projectManager = RUM::ServiceLocator::Get<RUM::ProjectManager>();
                 auto project = projectManager.FolderOpenDialogue();
                 projectManager.OpenProject(project);
             }
@@ -28,8 +30,9 @@ void Toolbar::OnImGuiRender() {
 }
 
 void Toolbar::NewPopup() {
-        bool unused_open = true;
+    bool unused_open = true;
     if (ImGui::BeginPopupModal("New Project", &unused_open)) {
+        auto& projectManager = RUM::ServiceLocator::Get<RUM::ProjectManager>();
         ImGui::Text("Project Name: ");
         ImGui::SameLine();
         ImGui::InputTextWithHint("##", "Enter Project Name", nameString, sizeof(nameString));

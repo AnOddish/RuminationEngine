@@ -5,21 +5,14 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+#include "core/ServiceLocator.h"
+
 using namespace RUM;
 
-void AssetManager::RegisterInstance(AssetManager* instance) {
-    sInstance = instance;
-    Logger::LogTrace(Logger::LOG, "Registered");
-}
-
 AssetID AssetManager::ImportTexture(std::filesystem::path path) {
-    if (!sInstance) {
-        Logger::LogTrace(Logger::ERROR, "Asset Manager not registed!");
-        return {};
-    }
 
-    if (sInstance->mTexturePaths.contains(path)) {
-        return sInstance->mTexturePaths[path];
+    if (mTexturePaths.contains(path)) {
+        return mTexturePaths[path];
     }
 
     if (!std::filesystem::exists(path)){
@@ -42,26 +35,21 @@ AssetID AssetManager::ImportTexture(std::filesystem::path path) {
     AssetID id = AssetIDGenerator::Generate();
     id.fileName = path.filename().string();
     // cache the path
-    sInstance->mTexturePaths[path] = id;
-    sInstance->mTextures[id] = SDL_CreateTextureFromSurface(sInstance->renderer.GetRenderer(), surface);
+    mTexturePaths[path] = id;
+    mTextures[id] = SDL_CreateTextureFromSurface(ServiceLocator::Get<Renderer>().GetRenderer(), surface);
     SDL_DestroySurface(surface);
     stbi_image_free(data);
     return id;
 }
 
 SDL_Texture* AssetManager::GetTexture(const AssetID& id){
-    if (!sInstance) {
-        Logger::LogTrace(Logger::ERROR, "Asset Manager not registed!");
-        return nullptr;
-    }
-
     /// 0 is used for no texture
     if (id.id == 0) {
         return nullptr;
     }
 
-    auto it = sInstance->mTextures.find(id);
-    if (it == sInstance->mTextures.end()) {
+    auto it = mTextures.find(id);
+    if (it == mTextures.end()) {
         Logger::Log(Logger::WARNING, "Texture not found");
         return nullptr;
     }
@@ -70,18 +58,11 @@ SDL_Texture* AssetManager::GetTexture(const AssetID& id){
 }
 
 std::vector<AssetID> AssetManager::GetAssetIDs() {
-    if (!sInstance) {
-        Logger::LogTrace(Logger::ERROR, "Asset Manager not registed!");
-        return {};
-    }
-
     std::vector<AssetID> assetIDs;
-    assetIDs.reserve(sInstance->mTextures.size());
+    assetIDs.reserve(mTextures.size());
 
-    for (const auto& entry : sInstance->mTextures) {
+    for (const auto& entry : mTextures) {
         assetIDs.push_back(entry.first);
     }
     return assetIDs;
 }
-
-AssetManager* AssetManager::sInstance = nullptr;

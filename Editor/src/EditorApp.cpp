@@ -7,8 +7,8 @@
 class EditorApp : public RUM::Application {
 public:
     EditorApp(Application::Type type) : Application(type){
-        PushLayer(std::make_unique<RUM::GameLayer>(GetRenderer(), GetScene()));
-        PushLayer(std::make_unique<EditorLayer>(GetRenderer(), GetProjectManager(), GetScene()));
+        PushLayer(std::make_unique<RUM::GameLayer>(GetScene()));
+        PushLayer(std::make_unique<EditorLayer>(GetScene()));
     }
 };
 

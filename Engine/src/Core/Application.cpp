@@ -4,6 +4,8 @@
 
 #include "Core/Logger.h"
 
+#include "Core/ServiceLocator.h"
+
 using namespace RUM;
 
 Application::Application(Type type) : mType(type) {
@@ -21,18 +23,24 @@ Application::Application(Type type) : mType(type) {
         windowConfig.height = 720;
         windowConfig.resizable = true;
     }
-    mWindowPtr = std::make_unique<Window>(windowConfig);
-    mRendererPtr = std::make_unique<Renderer>(mWindowPtr->GetNativeWindow(), mType == Type::EDITOR);
-    mProjectManager = ProjectManager(mWindowPtr.get());
+    mWindowPtr = std::make_shared<Window>(windowConfig);
+    ServiceLocator::Register<Window>(mWindowPtr);
+
+    mRendererPtr = std::make_shared<Renderer>(mWindowPtr->GetNativeWindow(), mType == Type::EDITOR);
+    ServiceLocator::Register<Renderer>(mRendererPtr);
+
+    mProjectManagerPtr = std::make_shared<ProjectManager>();
+    ServiceLocator::Register<ProjectManager>(mProjectManagerPtr);
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 
-    mScenePtr = std::make_unique<Scene>(GetRenderer());
+    mScenePtr = std::make_shared<Scene>();
 
-    mAssetManagerPtr = std::make_unique<AssetManager>(GetRenderer());
-    mAssetManagerPtr->RegisterInstance(mAssetManagerPtr.get());
+    mAssetManagerPtr = std::make_shared<AssetManager>();
+    ServiceLocator::Register<AssetManager>(mAssetManagerPtr);
 
-    mLuaContextPtr = std::make_unique<LuaContext>();
+    mLuaContextPtr = std::make_shared<LuaContext>();
+
 }
 
 void Application::Run(){

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Core/Window.h"
-
 namespace RUM{
     struct Project{
         std::string name;
@@ -9,9 +7,7 @@ namespace RUM{
     };
 
     class ProjectManager {
-    public:
-        ProjectManager() {};
-        ProjectManager(Window* window);
+    public:;
 
         void OpenProject(std::filesystem::path projectPath);
         void NewProject(std::filesystem::path path, std::string name);
@@ -20,7 +16,5 @@ namespace RUM{
         std::filesystem::path FileOpenDialogue();
     private:
         std::unique_ptr<Project> mCurrentProjectPtr;
-
-        Window* windowPtr;
     };
 }

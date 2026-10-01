@@ -10,17 +10,13 @@
 
 class EditorLayer : public RUM::Layer{
 public:
-    EditorLayer(RUM::Renderer& renderer, RUM::ProjectManager& projectManager, RUM::Scene& scene);
+    EditorLayer(RUM::Scene& scene);
 
     void OnAttach() override;
     void OnImGuiRender() override;
 
 private:
-
-
-    RUM::Renderer& renderer;
     RUM::Scene& scene;
-    RUM::ProjectManager& projectManager;
     std::vector<std::unique_ptr<Widget>> mWidgets;
     RUM::Entity selectedEntity;
 };

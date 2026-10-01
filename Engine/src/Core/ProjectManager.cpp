@@ -4,11 +4,10 @@
 #include <nlohmann/json.hpp>
 #include <fstream>
 
-using namespace RUM;
+#include "Core/ServiceLocator.h"
+#include "Core/Window.h"
 
-ProjectManager::ProjectManager(Window* window) : windowPtr(window){
-    mCurrentProjectPtr = nullptr;
-}
+using namespace RUM;
 
 void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     using json = nlohmann::json;
@@ -20,7 +19,7 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     fileIn.close();
     
     std::string name = projectFile["name"];
-    windowPtr->RenameWindow(name);
+    ServiceLocator::Get<Window>().RenameWindow(name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
         projectPath
@@ -44,7 +43,7 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     projectFileOut << projectFile;
     projectFileOut.close();
 
-    windowPtr->RenameWindow("Rumination Editor: " + name);
+    ServiceLocator::Get<Window>().RenameWindow("Rumination Editor: " + name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
         path
@@ -82,7 +81,7 @@ std::filesystem::path ProjectManager::FolderOpenDialogue() {
 
             data->finished.store(true);
         },
-        &data, windowPtr->GetNativeWindow(),
+        &data, ServiceLocator::Get<Window>().GetNativeWindow(),
         nullptr, 
         false
     );
@@ -126,7 +125,7 @@ std::filesystem::path ProjectManager::FileOpenDialogue() {
 
             data->finished.store(true);
         },
-        &data, windowPtr->GetNativeWindow(),
+        &data, ServiceLocator::Get<Window>().GetNativeWindow(),
         nullptr, 0,
         nullptr, 
         false

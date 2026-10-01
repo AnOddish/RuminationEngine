@@ -2,7 +2,7 @@
 
 using namespace RUM;
 
-GameLayer::GameLayer(Renderer& renderer, Scene& scene) : renderer(renderer), scene(scene) {}
+GameLayer::GameLayer(Scene& scene) : scene(scene) {}
 
 void GameLayer::OnUpdate(const float& dt) {
     scene.Update(dt);

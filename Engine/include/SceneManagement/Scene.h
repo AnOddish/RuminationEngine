@@ -8,7 +8,7 @@
 namespace RUM{
     class Scene {
     public:
-        Scene(Renderer& renderer);
+        Scene();
 
         void Update(float dt);
         void Render();
@@ -16,7 +16,6 @@ namespace RUM{
 
     private:
         std::vector<std::unique_ptr<System>> mSystems;
-        Renderer& renderer;
         friend class Widget;
     };
 }

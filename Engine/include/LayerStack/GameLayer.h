@@ -6,13 +6,12 @@
 namespace RUM{
     class GameLayer : public Layer{
     public:
-        GameLayer(Renderer& renderer, Scene& scene);
+        GameLayer(Scene& scene);
 
         void OnUpdate(const float& dt) override;
         void OnRender() override;
     
     private:
-        Renderer& renderer;
         Scene& scene;
     };
 }
