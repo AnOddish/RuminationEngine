@@ -8,6 +8,13 @@
 #include <atomic>
 #include <thread>
 
+#define WIN32_LEAN_AND_MEAN
+#include <Windows.h>
+
+#ifdef ERROR
+#undef ERROR
+#endif
+
 #define ERROR_TEXT "\033[1;31m"
 #define WARNING_TEXT "\033[33m"
 #define LOG_TEXT "\033[34m"

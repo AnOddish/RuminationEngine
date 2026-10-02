@@ -12,17 +12,30 @@ using namespace RUM;
 void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     using json = nlohmann::json;
 
-    json projectFile;
-
+    
     std::ifstream fileIn{projectPath / "GameProject.json"};
+    if (!fileIn) {
+        Logger::Log(Logger::ERROR, "Could not open GameProject.json");
+        return;
+    }
+    
+    
+    json projectFile;
     projectFile << fileIn;
     fileIn.close();
-    
-    std::string name = projectFile["name"];
+
+    std::string name = projectFile.at("name").get<std::string>();
+
+    std::filesystem::path modulePath = projectFile.value("gameModule", std::string{});
+    if (!modulePath.empty() && modulePath.is_relative()) {
+        modulePath = projectPath / modulePath;
+    }
     ServiceLocator::Get<Window>().RenameWindow(name);
+
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
-        projectPath
+        projectPath,
+        modulePath.lexically_normal()
     );
 }
 
@@ -30,24 +43,34 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     std::filesystem::create_directory(path / "assets");
     std::filesystem::create_directory(path / "scenes");
     std::filesystem::create_directory(path / "scripts");
-    using json = nlohmann::json;
+    
+    std::filesystem::path relativeModulePath = "build/GameCode.dll";
+    std::filesystem::create_directories((path / relativeModulePath).parent_path());
 
-    json projectFile = json::parse(R"(
-        {
-            "name": "hello"
-        }
-    )");
-    projectFile["name"] = name;
+    using json = nlohmann::json;
+    json projectFile {
+        {"name", name},
+        {"gameModule",  relativeModulePath.generic_string()}
+    };
 
     std::ofstream projectFileOut(path / "GameProject.json");
-    projectFileOut << projectFile;
+    projectFileOut << projectFile.dump(4);
     projectFileOut.close();
 
     ServiceLocator::Get<Window>().RenameWindow("Rumination Editor: " + name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
-        path
+        path,
+        (path / relativeModulePath).lexically_normal()
     );
+}
+
+std::filesystem::path ProjectManager::GetGameModulePath() {
+    if (!mCurrentProjectPtr) {
+        return {};
+    }
+
+    return mCurrentProjectPtr->gameModulePath;
 }
 
 // this is a mess since sdl uses asychronus filesystem opens

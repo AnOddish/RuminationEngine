@@ -38,9 +38,6 @@ Application::Application(Type type) : mType(type) {
 
     mAssetManagerPtr = std::make_shared<AssetManager>();
     ServiceLocator::Register<AssetManager>(mAssetManagerPtr);
-
-    mLuaContextPtr = std::make_shared<LuaContext>();
-
 }
 
 void Application::Run(){

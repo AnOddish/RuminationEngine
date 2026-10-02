@@ -11,13 +11,13 @@ target_sources(Engine PRIVATE
     src/Core/ImGuiContext.cpp
     src/Core/ProjectManager.cpp
     src/Core/AssetManager.cpp
+    src/Core/GameModule.cpp
 
     src/LayerStack/LayerStack.cpp
     src/LayerStack/GameLayer.cpp
     
     src/SceneManagement/Scene.cpp
     src/SceneManagement/ECS/Registry.cpp
-    src/Lua/LuaContext.cpp
 )
 
 target_include_directories(Engine
@@ -35,8 +35,6 @@ target_link_libraries(Engine
     imgui
     EnTT::EnTT
     glm::glm
-    lua_static
-    sol2::sol2
 PRIVATE
     nlohmann_json::nlohmann_json
 )
