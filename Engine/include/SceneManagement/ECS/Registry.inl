@@ -36,5 +36,6 @@ template<typename Component>
         };
 
         mComponents.insert_or_assign(id, std::move(info));
+        mRegistry.storage<Component>();
     }
 }

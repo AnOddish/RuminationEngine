@@ -7,6 +7,7 @@
 #include "Widgets/Hierarchy.h"
 #include "Widgets/Inspector.h"
 #include "Widgets/AssetViewer.h"
+#include "Widgets/SystemsWidget.h"
 
 EditorLayer::EditorLayer(RUM::Scene& scene) : scene(scene), selectedEntity(entt::null, &scene.mRegistry){
 
@@ -18,6 +19,7 @@ void EditorLayer::OnAttach() {
     mWidgets.push_back(std::make_unique<Hierarchy>(scene, &selectedEntity));
     mWidgets.push_back(std::make_unique<Inspector>(scene, &selectedEntity));
     mWidgets.push_back(std::make_unique<AssetViewer>());
+    mWidgets.push_back(std::make_unique<SystemsWidget>());
 
 }
 

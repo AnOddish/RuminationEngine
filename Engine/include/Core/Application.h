@@ -25,10 +25,6 @@ namespace RUM{
     protected:
         Type mType;
 
-        Scene& GetScene() {
-            return *mScenePtr.get();
-        }
-
         void PushLayer(std::unique_ptr<Layer> layer);
         
     private:
@@ -38,7 +34,6 @@ namespace RUM{
 
         std::shared_ptr<Window> mWindowPtr;
         std::shared_ptr<Renderer> mRendererPtr;
-        std::shared_ptr<Scene> mScenePtr;
         std::shared_ptr<AssetManager> mAssetManagerPtr;
         std::shared_ptr<LuaContext> mLuaContextPtr;
     };

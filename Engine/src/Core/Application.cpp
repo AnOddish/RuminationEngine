@@ -34,12 +34,11 @@ Application::Application(Type type) : mType(type) {
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 
-    mScenePtr = std::make_shared<Scene>();
-
     mAssetManagerPtr = std::make_shared<AssetManager>();
     ServiceLocator::Register<AssetManager>(mAssetManagerPtr);
 
     mLuaContextPtr = std::make_shared<LuaContext>();
+    ServiceLocator::Register<LuaContext>(mLuaContextPtr);
 
 }
 
@@ -56,7 +55,7 @@ void Application::Run(){
         }
 
         for (auto& layer : mLayerStack) {
-            layer->OnUpdate(0.f);
+            layer->OnUpdate(0.01f);
         }
 
         mRendererPtr->BeginFrame();

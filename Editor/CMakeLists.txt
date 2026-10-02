@@ -10,6 +10,7 @@ target_sources(Editor PUBLIC
     src/Widgets/Hierarchy.cpp
     src/Widgets/Inspector.cpp
     src/Widgets/AssetViewer.cpp
+    src/Widgets/SystemWidget.cpp
 )
 
 target_include_directories(Editor PUBLIC ${Editor_SOURCE_DIR}/include)

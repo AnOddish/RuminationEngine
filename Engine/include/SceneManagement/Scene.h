@@ -10,9 +10,15 @@ namespace RUM{
     public:
         Scene();
 
+        void AddSystem(System* system){
+            mSystems.push_back(std::unique_ptr<System>(system));
+        }
+
         void Update(float dt);
         void Render();
         Registry mRegistry;
+
+        std::vector<std::string> GetSystemNames();
 
     private:
         std::vector<std::unique_ptr<System>> mSystems;

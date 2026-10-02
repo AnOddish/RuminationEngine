@@ -36,7 +36,7 @@ Scene::Scene(){
 
 void Scene::Update(float dt) {
     for (auto& system : mSystems) {
-        system->Update(dt);
+        system->Update(mRegistry, dt);
     }
 }
 
@@ -57,4 +57,12 @@ void Scene::Render(){
         };
         SDL_RenderTextureRotated(sdlRenderer, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
     }
+}
+
+std::vector<std::string> Scene::GetSystemNames() {
+    std::vector<std::string> names;
+    for (auto& system : mSystems) {
+        names.push_back(system->mName);
+    }
+    return std::move(names);
 }

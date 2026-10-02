@@ -2,7 +2,7 @@
 
 #include <entt/entt.hpp>
 
-#include <unordered_map>
+#include <optional>
 
 namespace RUM{
 
@@ -29,15 +29,6 @@ namespace RUM{
         }
 
         void AddComponent(Entity entity, std::string name);
-        //  {
-        //     ComponentInfo* component = FindComponentByName(name);
-        //     if (!component) {
-        //         return;
-        //     }
-        //     if (!component->has(mRegistry, entity)) {
-        //         component->add(mRegistry, entity);
-        //     }
-        // }
 
         template <typename... Components>
         auto GetView(){
@@ -71,32 +62,6 @@ namespace RUM{
 
         template <typename Component>
         void RegisterComponent(const std::string& name);
-        //  {
-        //     entt::id_type id = entt::type_hash<Component>::value();
-        //     ComponentInfo info {
-        //         .name = name,
-        //         .add = [](entt::registry& registry, entt::entity entity) {
-        //             registry.emplace<Component>(entity);
-        //         },
-        //         .has = [](entt::registry& registry, entt::entity entity) {
-        //             return registry.all_of<Component>(entity);
-        //         },
-        //         .remove = [](entt::registry& registry, entt::entity entity) {
-        //             registry.remove<Component>(entity);
-        //         },
-
-        //         .get = [](entt::registry& registry, entt::entity entity) -> entt::meta_any {
-        //             if (!registry.all_of<Component>(entity)) {
-        //                 return {};
-        //             }
-
-        //             return entt::forward_as_meta(
-        //                 registry.get<Component>(entity)
-        //             );
-        //         }
-        //     };
-        //     mComponents.insert_or_assign(id, std::move(info));
-        // }
 
         ComponentInfo* GetComponentInfo(entt::id_type id) {
             auto it = mComponents.find(id);
@@ -112,6 +77,7 @@ namespace RUM{
             return mComponents;
         }
 
+        entt::runtime_view GetRuntimeView(std::span<std::string> components);
 
     entt::registry mRegistry; 
     private:
@@ -124,6 +90,14 @@ namespace RUM{
             return nullptr;
         }
 
+        std::optional<entt::id_type> FindComponentIDByName(const std::string& name) {
+            for (const auto& [id, info] : mComponents){
+                if (info.name == name){
+                    return id;
+                }
+            }
+            return std::nullopt;
+        }
 
         std::unordered_map<entt::id_type, ComponentInfo> mComponents;
         friend class Entity;

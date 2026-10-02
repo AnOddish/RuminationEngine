@@ -6,12 +6,12 @@
 namespace RUM{
     class GameLayer : public Layer{
     public:
-        GameLayer(Scene& scene);
+        void OnAttach() override;
 
         void OnUpdate(const float& dt) override;
         void OnRender() override;
     
     private:
-        Scene& scene;
+        std::shared_ptr<Scene> mScenePtr;
     };
 }

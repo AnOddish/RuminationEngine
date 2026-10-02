@@ -1,19 +1,18 @@
 #include "LayerStack/GameLayer.h"
 
+#include "Core/ServiceLocator.h"
+
 using namespace RUM;
 
-GameLayer::GameLayer(Scene& scene) : scene(scene) {}
+void GameLayer::OnAttach() {
+    mScenePtr = std::make_shared<Scene>();
+    ServiceLocator::Register<Scene>(mScenePtr);
+}
 
 void GameLayer::OnUpdate(const float& dt) {
-    scene.Update(dt);
+    mScenePtr->Update(dt);
 }
 
 void GameLayer::OnRender() {
-    scene.Render();
-    // SDL_SetRenderDrawColor(
-    //     renderer.GetRenderer(),
-    //     255, 255, 255, 255
-    // );
-
-    // SDL_RenderLine(renderer.GetRenderer(), 0, 0, 1600, 720);
+    mScenePtr->Render();
 }
