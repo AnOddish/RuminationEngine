@@ -5,11 +5,16 @@
 #include "Lua/LuaSystem.h"
 
 namespace RUM {
+	struct LuaLoadResult {
+		std::unique_ptr<LuaSystem> system;
+		std::string error;
+	};
+
 	class LuaContext {
 	public:
 		LuaContext();
 
-		LuaSystem* LoadLuaSystem(std::filesystem::path path);
+		LuaLoadResult LoadLuaSystem(std::filesystem::path path);
 
 	private:
 

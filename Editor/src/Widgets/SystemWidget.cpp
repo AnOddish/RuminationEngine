@@ -2,6 +2,7 @@
 
 #include <Core/ServiceLocator.h>
 #include <Core/ProjectManager.h>
+#include <Core/Logger.h>
 #include <SceneManagement/Scene.h>
 #include <Lua/LuaContext.h>
 
@@ -12,8 +13,16 @@ void SystemsWidget::OnImGuiRender(){
     ImGui::Begin("Systems");
     if (ImGui::Button("Add system")) {
         auto path = ServiceLocator::Get<ProjectManager>().FileOpenDialogue();
-        System* newSystem = ServiceLocator::Get<LuaContext>().LoadLuaSystem(path);
-        scene.AddSystem(newSystem);
+        auto result = ServiceLocator::Get<LuaContext>().LoadLuaSystem(path);
+        if (result.system) {
+            scene.AddSystem(std::move(result.system));
+            mLoadError.clear();
+        } else {
+            mLoadError = result.error;
+        }
+    }
+    if (!mLoadError.empty()) {
+        ImGui::TextColored({1.f, 0.35f, 0.35f, 1.f}, mLoadError.c_str());
     }
     for (auto& system : systems){
         ImGui::Selectable(system.c_str());

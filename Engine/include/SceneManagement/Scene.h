@@ -10,8 +10,8 @@ namespace RUM{
     public:
         Scene();
 
-        void AddSystem(System* system){
-            mSystems.push_back(std::unique_ptr<System>(system));
+        void AddSystem(std::unique_ptr<System> system){
+            mSystems.push_back(std::move(system));
         }
 
         void Update(float dt);

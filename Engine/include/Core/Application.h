@@ -28,6 +28,8 @@ namespace RUM{
         void PushLayer(std::unique_ptr<Layer> layer);
         
     private:
+        // Keep the Lua state alive until after scenes destroy their Lua systems.
+        std::shared_ptr<LuaContext> mLuaContextPtr;
         LayerStack mLayerStack;
         ImGuiContext mImGuiContext;
         std::shared_ptr<ProjectManager> mProjectManagerPtr;
@@ -35,6 +37,5 @@ namespace RUM{
         std::shared_ptr<Window> mWindowPtr;
         std::shared_ptr<Renderer> mRendererPtr;
         std::shared_ptr<AssetManager> mAssetManagerPtr;
-        std::shared_ptr<LuaContext> mLuaContextPtr;
     };
 }

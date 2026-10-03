@@ -14,15 +14,14 @@ LuaContext::LuaContext() {
 	InitCore();
 	InitMaths();
 	InitECS();
-	state.script("transform = TransformComponent.new()\ntransform.Rotation = 10\n print(transform.Rotation)");
 }
 
-LuaSystem* LuaContext::LoadLuaSystem(std::filesystem::path path) {
+LuaLoadResult LuaContext::LoadLuaSystem(std::filesystem::path path) {
 	sol::load_result loaded = state.load_file(path.string());
 	if (!loaded.valid()) {
 		sol::error error = loaded;
 		Logger::Log(Logger::ERROR, "Failed to load {}: {}", path.string(), error.what());
-		return nullptr;
+		return {nullptr, error.what()};
 	}
 
 	sol::protected_function_result result = loaded();
@@ -30,7 +29,7 @@ LuaSystem* LuaContext::LoadLuaSystem(std::filesystem::path path) {
 	if (!result.valid()) {
 		sol::error error = result;
 		Logger::Log(Logger::ERROR, "Failed to run {}: {}", path.string(), error.what());
-		return nullptr;
+		return {nullptr, error.what()};
 	}
 
 	sol::table definition = result.get<sol::table>();
@@ -38,7 +37,7 @@ LuaSystem* LuaContext::LoadLuaSystem(std::filesystem::path path) {
 	sol::object requiresObject = definition.get<sol::object>("requires");
 	if (!requiresObject.is<sol::table>()) {
 		Logger::Log(Logger::ERROR, "Lua system 'requires' must be a list");
-		return nullptr;
+		return {nullptr, "Theres no requires tabled"};
 	}
 	std::vector<std::string> requiredComponents;
 	sol::table requirements = requiresObject.as<sol::table>();
@@ -52,7 +51,7 @@ LuaSystem* LuaContext::LoadLuaSystem(std::filesystem::path path) {
 
 		if (!item.is<std::string>()) {
 			Logger::Log(Logger::ERROR, "Lua system requirements must be component names");
-			return nullptr;
+			return  {nullptr, "Lua components must be valid names"};
 		}
 
 		requiredComponents.push_back(item.as<std::string>());
@@ -61,13 +60,13 @@ LuaSystem* LuaContext::LoadLuaSystem(std::filesystem::path path) {
 	sol::object updateObject = definition.get<sol::object>("update");
 	if (updateObject.get_type() != sol::type::function) {
 		Logger::Log(Logger::ERROR, "Lua system must provide an 'update' function");
-		return nullptr;
+		return {nullptr, "Lua system must provide an update function"};
 	}
 
 	sol::protected_function update = updateObject.as<sol::protected_function>();
 
 	std::string name = {path.filename().generic_string()};
-	return new LuaSystem(name, std::move(update), std::move(requiredComponents));
+	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(requiredComponents)), ""};
 }
 
 void LuaContext::InitCore() {
