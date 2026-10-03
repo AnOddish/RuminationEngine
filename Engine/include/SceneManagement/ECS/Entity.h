@@ -47,6 +47,19 @@ namespace RUM{
         entt::entity GetHandle() const {
             return mEntityHandle;
         }
+
+        entt::meta_any GetComponentMeta(std::string name) {
+            if (!IsValid()) {
+                return{};
+            }
+
+            ComponentInfo* info = mRegistryHandle->FindComponentByName(name);
+            if (!info || !info->has(*this)) {
+                return {};
+            }
+
+            return info->get(*this);
+        }
         
     private:
         entt::entity mEntityHandle;

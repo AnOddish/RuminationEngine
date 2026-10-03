@@ -19,6 +19,7 @@ target_sources(Engine PRIVATE
     src/SceneManagement/ECS/Registry.cpp
     src/Lua/LuaContext.cpp
     src/Lua/LuaSystem.cpp
+    src/Lua/LuaComponentRef.cpp
 )
 
 target_include_directories(Engine

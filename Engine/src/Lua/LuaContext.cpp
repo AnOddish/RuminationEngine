@@ -1,5 +1,7 @@
 #include "Lua/LuaContext.h"
 
+#include "Lua/LuaComponentRef.h"
+
 #include "Core/Logger.h"
 #include "SceneManagement/ECS/Components.h"
 #include "SceneManagement/ECS/Entity.h"
@@ -85,11 +87,39 @@ void LuaContext::InitMaths() {
 }
 
 void LuaContext::InitECS() {
-	state.new_usertype<TransformComponent>(
-		"TransformComponent",
-		"Position", &TransformComponent::position,
-		"Scale", &TransformComponent::scale,
-		"Rotation", &TransformComponent::rotation
+	state.new_usertype<LuaComponentRef>(
+		"ComponentRef",
+		sol::no_constructor,
+		"get", [](LuaComponentRef& ref, sol::this_state luaState, std::string field) {
+			auto result = ref.Get(luaState, std::move(field));
+			sol::state_view lua(luaState);
+
+			sol::object value = sol::make_object(lua, sol::nil);
+			sol::object error = sol::make_object(lua, sol::nil);
+
+			if (result.data) {
+				value = std::visit(
+					[&](const auto& item) { return sol::make_object(lua, item); },
+					*result.data
+				);
+			} else {
+				error = sol::make_object(lua, result.error);
+			}
+
+			return std::make_tuple(value, error);
+		},
+		"set", [](LuaComponentRef& ref, sol::this_state luaState, std::string field, FieldType value) {
+			std::string message;
+			bool ok = ref.Set(std::move(field), value, message);
+
+			sol::state_view lua(luaState);
+			sol::object error = sol::make_object(lua, sol::nil);
+			if (!ok) {
+				error = sol::make_object(lua, message);
+			}
+
+			return std::make_tuple(ok, error);
+		}
 	);
 
 	state.new_usertype<Entity>(
@@ -98,8 +128,8 @@ void LuaContext::InitECS() {
 		"add_component", [](Entity& entity, std::string name) {
 			entity.AddComponent(name);
 		},
-		"get_transform", [](Entity& entity) -> TransformComponent& {
-			return entity.Get<TransformComponent>();
+		"get_component", [](Entity& entity, std::string name){
+			return  LuaComponentRef{entity, std::move(name)};
 		}
 	);
 }

@@ -73,7 +73,7 @@ void Application::Run(){
         }
         mRendererPtr->Present();
     }
-
+    mLayerStack.Clear();
     mImGuiContext.Shutdown();
     Logger::Shutdown();
 }
