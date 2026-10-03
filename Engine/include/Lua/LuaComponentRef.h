@@ -6,7 +6,7 @@
 #include "SceneManagement/ECS/Entity.h"
 
 namespace RUM{
-    using FieldType = std::variant<bool, int, float, glm::vec2>;
+    using FieldType = std::variant<bool, int, float, glm::vec2, std::string>;
 
     struct LuaGetResult{
         std::optional<FieldType> data;

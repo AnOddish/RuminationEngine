@@ -2,6 +2,7 @@
 
 #include <entt/entt.hpp>
 
+#include "Lua/LuaComponentData.h"
 #include <optional>
 
 namespace RUM{

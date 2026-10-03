@@ -71,6 +71,91 @@ LuaLoadResult LuaContext::LoadLuaSystem(std::filesystem::path path) {
 	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(requiredComponents)), ""};
 }
 
+LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {
+	auto loaded = state.load_file(path.string());
+    if (!loaded.valid()) {
+        sol::error error = loaded;
+        return {std::nullopt, error.what()};
+    }
+
+    auto executed = loaded();
+    if (!executed.valid()) {
+        sol::error error = executed;
+        return {std::nullopt, error.what()};
+    }
+
+    sol::object result = executed.get<sol::object>();
+    if (!result.is<sol::table>()) {
+        return {std::nullopt, "Schema file must return a table"};
+    }
+
+    sol::table definition = result.as<sol::table>();
+
+    sol::object nameObject = definition.get<sol::object>("name");
+    if (!nameObject.is<std::string>()) {
+        return {std::nullopt, "Schema must have a string 'name'"};
+    }
+
+    sol::object fieldsObject = definition.get<sol::object>("fields");
+    if (!fieldsObject.is<sol::table>()) {
+        return {std::nullopt, "Schema must have a 'fields' list"};
+    }
+
+    LuaComponentSchema schema;
+    schema.name = nameObject.as<std::string>();
+    sol::table fields = fieldsObject.as<sol::table>();
+    std::unordered_set<std::string> fieldNames;
+
+    for (int i = 1; ; ++i) {
+        sol::object fieldObject = fields.get<sol::object>(i);
+        if (fieldObject.get_type() == sol::type::lua_nil) {
+            break;
+        }
+        if (!fieldObject.is<sol::table>()) {
+            return {std::nullopt, "Each field definition must be a table"};
+        }
+
+        sol::table fieldTable = fieldObject.as<sol::table>();
+        sol::object fieldNameObject = fieldTable.get<sol::object>("name");
+        sol::object typeObject = fieldTable.get<sol::object>("type");
+        sol::object defaultObject = fieldTable.get<sol::object>("default");
+
+        if (!fieldNameObject.is<std::string>() ||
+            !typeObject.is<std::string>() ||
+            defaultObject.get_type() == sol::type::lua_nil) {
+            return {std::nullopt, "Each field needs a name, type, and default"};
+        }
+
+        std::string fieldName = fieldNameObject.as<std::string>();
+        std::string typeName = typeObject.as<std::string>();
+
+        if (!fieldNames.insert(fieldName).second) {
+            return {std::nullopt, "Duplicate field name: " + fieldName};
+        }
+
+        LuaFieldDefinition field;
+        field.name = fieldName;
+
+        if (typeName == "number" && defaultObject.is<double>()) {
+            field.type = LuaFieldType::Number;
+            field.defaultValue = static_cast<float>(defaultObject.as<double>());
+        } else if (typeName == "boolean" && defaultObject.is<bool>()) {
+            field.type = LuaFieldType::Boolean;
+            field.defaultValue = defaultObject.as<bool>();
+        } else if (typeName == "string" && defaultObject.is<std::string>()) {
+            field.type = LuaFieldType::String;
+            field.defaultValue = defaultObject.as<std::string>();
+        } else {
+            return {std::nullopt,
+                "Default value doesn't match supported type for field: " + fieldName};
+        }
+
+        schema.fields.push_back(std::move(field));
+    }
+
+    return {std::move(schema), {}};
+}
+
 void LuaContext::InitCore() {
 	sol::table core = state.create_named_table("core");
 
