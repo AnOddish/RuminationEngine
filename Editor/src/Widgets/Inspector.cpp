@@ -43,11 +43,19 @@ void Inspector::OnImGuiRender() {
 
     if (ImGui::BeginPopup("AddComponent")){
         const auto& components = scene.mRegistry.GetRegisteredComponents();
-        ImGui::SeparatorText("Components");
+        ImGui::SeparatorText("Native Components");
         for (const auto& component : components) {
             if (ImGui::Selectable(component.second.name.c_str())){
                 selectedEntity->AddComponent(component.second.name);
                 //scene.mRegistry.AddComponent(*selectedEntity, component.second.name);
+            }
+        }
+        ImGui::SeparatorText("Lua Components");
+        const auto& luaComponents = scene.mRegistry.GetLuaComponents();
+        for (const auto& component : luaComponents) {
+            const auto& name = component.first;
+            if (ImGui::Selectable(name.c_str())) {
+                selectedEntity->AddComponent(name);
             }
         }
         ImGui::EndPopup();
@@ -71,6 +79,47 @@ void Inspector::DrawAllComponents() {
             std::string label = "Remove##" + std::to_string(id);
             if (ImGui::Button(label.c_str())) {
                 info.remove(*selectedEntity);
+            }
+        }
+    }
+
+    for (auto& [name, schema] : scene.mRegistry.GetLuaComponents()) {
+        auto* data = selectedEntity->GetLuaComponentData(name);
+        if (!data) {
+            continue; // This entity doesn't have this Lua component.
+        }
+        if (ImGui::CollapsingHeader(name.c_str())) {
+            for (const auto& field : schema.fields) {
+                auto value = data->fields.find(field.name);
+                if (value == data->fields.end()) {
+                    continue;
+                }
+
+                ImGui::PushID(name.c_str());
+                ImGui::PushID(field.name.c_str());
+
+                std::visit([&](auto& item) {
+                    using T = std::decay_t<decltype(item)>;
+
+                    if constexpr (std::is_same_v<T, bool>) {
+                        ImGui::Checkbox(field.name.c_str(), &item);
+                    } else if constexpr (std::is_same_v<T, int>) {
+                        ImGui::DragInt(field.name.c_str(), &item);
+                    } else if constexpr (std::is_same_v<T, float>) {
+                        ImGui::DragFloat(field.name.c_str(), &item);
+                    } else if constexpr (std::is_same_v<T, glm::vec2>) {
+                        ImGui::DragFloat2(field.name.c_str(), &item.x);
+                    } else if constexpr (std::is_same_v<T, std::string>) {
+                        char buffer[256]{};
+                        std::snprintf(buffer, sizeof(buffer), "%s", item.c_str());
+                        if (ImGui::InputText(field.name.c_str(), buffer, sizeof(buffer))) {
+                            item = buffer;
+                        }
+                    }
+                }, value->second);
+
+                ImGui::PopID();
+                ImGui::PopID();
             }
         }
     }

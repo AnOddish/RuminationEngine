@@ -16,13 +16,11 @@ namespace RUM{
         }
 
         void AddComponent(std::string name){
-            ComponentInfo* component = mRegistryHandle->FindComponentByName(name);
-            if (!component) {
+            if (!mRegistryHandle || !IsValid()) {
                 return;
             }
-            if (!component->has(*this)) {
-                component->add(*this);
-            }
+            
+            mRegistryHandle->AddComponent(*this, std::move(name));
         }
 
         template <typename Component>
@@ -59,6 +57,18 @@ namespace RUM{
             }
 
             return info->get(*this);
+        }
+
+        LuaComponentSchema* GetLuaComponentSchema(const std::string& name) {
+            return mRegistryHandle
+                ? mRegistryHandle->GetLuaComponentSchema(name)
+                : nullptr;
+        }
+
+        LuaComponentData* GetLuaComponentData(const std::string& name) {
+            return mRegistryHandle
+                ? mRegistryHandle->GetLuaComponentData(mEntityHandle, name)
+                : nullptr;
         }
         
     private:

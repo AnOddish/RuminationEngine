@@ -64,6 +64,31 @@ namespace RUM{
         template <typename Component>
         void RegisterComponent(const std::string& name);
 
+        bool RegisterLuaComponent(LuaComponentSchema schema, std::string& error);
+
+        LuaComponentSchema* GetLuaComponentSchema(std::string name) {
+            auto it = mLuaComponents.find(name);
+            return it == mLuaComponents.end() ? nullptr : &it->second;
+        }
+
+        LuaComponentData* GetLuaComponentData(entt::entity entity, std::string componentName) {
+            if (!mRegistry.valid(entity)) {
+                return nullptr;
+            }
+
+            const auto* schema = GetLuaComponentSchema(componentName);
+            if (!schema) {
+                return nullptr;
+            }
+
+            auto& storage = mRegistry.storage<LuaComponentData>(schema->storageID);
+            if (!storage.contains(entity)) {
+                return nullptr;
+            }
+
+            return &storage.get(entity);
+        }
+
         ComponentInfo* GetComponentInfo(entt::id_type id) {
             auto it = mComponents.find(id);
 
@@ -74,15 +99,19 @@ namespace RUM{
             return &it->second;
         }
 
-        const auto& GetRegisteredComponents() const {
+        auto& GetRegisteredComponents() {
             return mComponents;
+        }
+
+        std::unordered_map<std::string, LuaComponentSchema>& GetLuaComponents() {
+            return mLuaComponents;
         }
 
         entt::runtime_view GetRuntimeView(std::span<std::string> components);
 
     entt::registry mRegistry; 
     private:
-        ComponentInfo* FindComponentByName(const std::string& name) {
+        ComponentInfo* FindComponentByName(std::string& name) {
             for (auto& [id, info] : mComponents) {
                 if (info.name == name) {
                     return &info;
@@ -101,6 +130,7 @@ namespace RUM{
         }
 
         std::unordered_map<entt::id_type, ComponentInfo> mComponents;
+        std::unordered_map<std::string, LuaComponentSchema> mLuaComponents;
         friend class Entity;
     };
 }

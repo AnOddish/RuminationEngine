@@ -21,12 +21,25 @@ void Registry::Destroy(Entity entity) {
 }
 
 void Registry::AddComponent(Entity entity, std::string name) {
-    ComponentInfo* component = FindComponentByName(name);
-    if (!component) {
+    /// these could be either way round idk whats best
+    ComponentInfo* coreComponent = FindComponentByName(name);
+    if (coreComponent && !coreComponent->has(entity)) {
+        coreComponent->add(entity);
         return;
     }
-    if (!component->has(entity)) {
-        component->add(entity);
+
+    auto schemaIt = mLuaComponents.find(name);
+    if (schemaIt != mLuaComponents.end()){
+        const auto& schema = schemaIt->second;
+        auto& storage = mRegistry.storage<LuaComponentData>(schema.storageID);
+
+        if (!storage.contains(entity.GetHandle())) {
+            LuaComponentData data;
+            for (const auto& field : schema.fields) {
+                data.fields.emplace(field.name, field.defaultValue);
+            }
+            storage.emplace(entity.GetHandle(), std::move(data));
+        }
     }
 }
 
@@ -35,6 +48,13 @@ entt::runtime_view Registry::GetRuntimeView(std::span<std::string> components) {
     
     for (const auto& component : components) {
         auto id = FindComponentIDByName(component);
+        if (!id) {
+            auto luaIt = mLuaComponents.find(component);
+            if (luaIt != mLuaComponents.end()){
+                id = luaIt->second.storageID;
+            }
+        }
+
         if (!id) {
             Logger::Log(Logger::ERROR, "Unknown component called: {}, Skipping", component);
             continue;
@@ -48,4 +68,30 @@ entt::runtime_view Registry::GetRuntimeView(std::span<std::string> components) {
         view.iterate(*storage);
     }
     return view;
+}
+
+bool Registry::RegisterLuaComponent(LuaComponentSchema schema, std::string& error){
+    if (schema.name.empty()) {
+        error = "Lua component needs a name";
+        return false;
+    }
+
+    if (FindComponentByName(schema.name) || mLuaComponents.find(schema.name) != mLuaComponents.end()) {
+        error = "Component already registered: " + schema.name;
+        return false;
+    }
+
+    const std::string idName = "lua.component:" + schema.name;
+    const auto id = entt::hashed_string::value(idName.c_str());
+
+    // Native registrations create their pools too, so this catches ID collisions.
+    if (mRegistry.storage(id) != nullptr) {
+        error = "Component storage ID collision: " + schema.name;
+        return false;
+    }
+
+    schema.storageID = id;
+    mRegistry.storage<LuaComponentData>(id);
+    mLuaComponents.emplace(schema.name, std::move(schema));
+    return true;
 }

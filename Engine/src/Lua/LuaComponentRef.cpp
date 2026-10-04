@@ -7,6 +7,22 @@ LuaComponentRef::LuaComponentRef(Entity entity, std::string componentName) : mEn
 }
 
 LuaGetResult LuaComponentRef::Get(sol::this_state lua, std::string field) {
+
+    if (const auto* schema = mEntity.GetLuaComponentSchema(mComponentName)) {
+        const auto* data = mEntity.GetLuaComponentData(mComponentName);
+
+        if (!data){
+            return {std::nullopt, "Entity does not have component: " + mComponentName};
+        }
+
+        const auto value = data->fields.find(field);
+        if (value == data->fields.end()){
+            return {std::nullopt, "Unkown field: " + field};
+        }
+
+        return {value->second, {}};
+    }
+
     entt::meta_any component = mEntity.GetComponentMeta(mComponentName);
     
     if (!component) {
@@ -42,6 +58,73 @@ LuaGetResult LuaComponentRef::Get(sol::this_state lua, std::string field) {
 }
 
 bool LuaComponentRef::Set(std::string field, const FieldType& newValue, std::string& error) {
+    if (const auto* schema = mEntity.GetLuaComponentSchema(mComponentName)) {
+        auto* data = mEntity.GetLuaComponentData(mComponentName);
+
+        if (!data){
+            error = "Entity does not have component: " + mComponentName;
+            return false;
+        }
+
+        const LuaFieldDefinition* definition = nullptr;
+        for (const auto& item : schema->fields) {
+            if (item.name == field) {
+                definition = &item;
+                break;
+            }
+        }
+
+        if (!definition) {
+            error = "Unknown field '" + field + "' on component: " + mComponentName;
+            return false;
+        }
+
+        LuaFieldValue valueToStore;
+
+        switch (definition->type) {
+        case LuaFieldType::Boolean:
+            if (const auto* value = std::get_if<bool>(&newValue)) {
+                valueToStore = *value;
+            } else {
+                error = "Field '" + field + "' expects a boolean";
+                return false;
+            }
+            break;
+
+        case LuaFieldType::Number:
+            if (const auto* value = std::get_if<float>(&newValue)) {
+                valueToStore = *value;
+            } else if (const auto* value = std::get_if<int>(&newValue)) {
+                valueToStore = static_cast<float>(*value);
+            } else {
+                error = "Field '" + field + "' expects a number";
+                return false;
+            }
+            break;
+
+        case LuaFieldType::Vec2:
+            if (const auto* value = std::get_if<glm::vec2>(&newValue)) {
+                valueToStore = *value;
+            } else {
+                error = "Field '" + field + "' expects a Vec2";
+                return false;
+            }
+            break;
+
+        case LuaFieldType::String:
+            if (const auto* value = std::get_if<std::string>(&newValue)) {
+                valueToStore = *value;
+            } else {
+                error = "Field '" + field + "' expects a string";
+                return false;
+            }
+            break;
+        }
+
+        data->fields.insert_or_assign(field, std::move(valueToStore));
+        return true;
+    }
+
     entt::meta_any component = mEntity.GetComponentMeta(mComponentName);
 
     if (!component) {

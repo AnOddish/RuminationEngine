@@ -1,6 +1,6 @@
 return {
     name = "Speed",
     fields = {
-        {name = "speed", type = "number", default = 0}
+        {name = "speed", type = "number", default = 10}
     }
 }
