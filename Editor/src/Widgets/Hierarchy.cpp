@@ -33,49 +33,58 @@ void Hierarchy::OnImGuiRender() {
     if (ImGui::BeginPopup("EntityCreate")) {
         ImGui::SeparatorText("Entity Name");
         ImGui::InputTextWithHint("##EntityCreate", "entity name goes here!", entityNameString, sizeof(entityNameString));
-        if (ImGui::IsItemDeactivatedAfterEdit()) {
+        if(ImGui::Button("Create")) {
             RUM::Entity newEntity = scene.mRegistry.CreateEntity(std::string(entityNameString));
-            //scene.mRegistry.AddComponent<RUM::TagComponent>(newEntity, std::string(entityNameString));
+            entityNameString[0] = '\0';
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Cancel")) {
             entityNameString[0] = '\0';
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
     }
-    for (auto it = entities.begin(); it != entities.end();) {
-        std::string tag = it->Get<RUM::TagComponent>().tag;
-        ImGui::PushID(static_cast<int>(it->GetHandle()));
+    if (entities.empty()) {
+        ImGui::TextDisabled("No entities in scene");
+    } else {
+        for (auto it = entities.begin(); it != entities.end();) {
+            std::string tag = it->Get<RUM::TagComponent>().tag;
+            ImGui::PushID(static_cast<int>(it->GetHandle()));
 
-        float buttonWidth = ImGui::GetFrameHeight();
-        float spacing = ImGui::GetStyle().ItemSpacing.x;
-        float selectableWidth =  ImGui::GetContentRegionAvail().x - buttonWidth - spacing;
+            float buttonWidth = ImGui::GetFrameHeight();
+            float spacing = ImGui::GetStyle().ItemSpacing.x;
+            float selectableWidth =  ImGui::GetContentRegionAvail().x - buttonWidth - spacing;
 
-        // if an entity is selected
-        if (ImGui::Selectable(tag.c_str(), selectedEntity == &*it, 0, ImVec2(selectableWidth, 0.f))) {
-            *selectedEntity = *it;
-        }
-        // rearrange the list
-        if (ImGui::IsItemActive() && !ImGui::IsItemHovered()) {
-            int drag_direction = (ImGui::GetMouseDragDelta(0).y < 0.0f ? -1 : 1);
-            if (drag_direction < 0 && it != entities.begin()) {
-                auto prev = std::prev(it);
-                std::iter_swap(it, prev);
-            } else {
-                auto next = std::next(it);
-                if (next != entities.end()){
-                    std::iter_swap(it, next);
+            // if an entity is selected
+            if (ImGui::Selectable(tag.c_str(), selectedEntity == &*it, 0, ImVec2(selectableWidth, 0.f))) {
+                *selectedEntity = *it;
+            }
+            // rearrange the list
+            if (ImGui::IsItemActive() && !ImGui::IsItemHovered()) {
+                int drag_direction = (ImGui::GetMouseDragDelta(0).y < 0.0f ? -1 : 1);
+                if (drag_direction < 0 && it != entities.begin()) {
+                    auto prev = std::prev(it);
+                    std::iter_swap(it, prev);
+                } else {
+                    auto next = std::next(it);
+                    if (next != entities.end()){
+                        std::iter_swap(it, next);
+                    }
                 }
             }
-        }
-        ImGui::SameLine();
-        bool deleteEntity = ImGui::SmallButton("X");
-        ImGui::PopID();
+            ImGui::SameLine();
+            bool deleteEntity = ImGui::SmallButton("X");
+            ImGui::PopID();
 
-        if (deleteEntity) {
-            scene.mRegistry.Destroy(*it);
-            it = entities.erase(it);
-        } else {
-            it++;
+            if (deleteEntity) {
+                scene.mRegistry.Destroy(*it);
+                it = entities.erase(it);
+            } else {
+                it++;
+            }
         }
     }
+
     ImGui::End();
 }

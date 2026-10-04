@@ -3,6 +3,7 @@
 #include "Widgets/Widget.h"
 #include <SceneManagement/Scene.h>
 #include <Core/AssetManager.h>
+#include <Lua/LuaComponentData.h>
 
 class Inspector : public Widget {
 public:
@@ -16,6 +17,7 @@ private:
 
     void DrawAllComponents();
     void DrawComponent(entt::meta_any& component);
-    void DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any& value);
+    void DrawComponent(RUM::LuaComponentData* data, const RUM::LuaComponentSchema& schema);
+    void DrawValue(entt::meta_any& value);
     void DrawImage(RUM::AssetID& asset);
 };

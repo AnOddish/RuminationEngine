@@ -12,6 +12,8 @@ namespace RUM{
         void ProcessEvent(const SDL_Event& event);
     
     private:
+        void ApplyTheme();
+
         SDL_Renderer* mRendererPtr;
     };
 }

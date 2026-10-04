@@ -13,7 +13,7 @@ void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer) {
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-    ImGui::StyleColorsDark();
+    ApplyTheme();
 
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     ImGuiStyle& style = ImGui::GetStyle();
@@ -47,4 +47,53 @@ void RUM::ImGuiContext::EndFrame() {
 
 void RUM::ImGuiContext::ProcessEvent(const SDL_Event& event) {
     ImGui_ImplSDL3_ProcessEvent(&event);
+}
+
+void RUM::ImGuiContext::ApplyTheme() {
+    ImGui::StyleColorsDark();
+
+    ImGuiStyle& style = ImGui::GetStyle();
+    ImVec4* c = style.Colors;
+
+    const auto rgb = [](int r, int g, int b, float a = 1.0f) {
+        return ImVec4(r / 255.0f, g / 255.0f, b / 255.0f, a);
+    };
+
+    c[ImGuiCol_Text]             = rgb(229, 228, 235);
+    c[ImGuiCol_TextDisabled]     = rgb(170, 169, 181);
+    c[ImGuiCol_WindowBg]         = rgb(26, 27, 34);
+    c[ImGuiCol_ChildBg]          = rgb(34, 35, 43);
+    c[ImGuiCol_PopupBg]          = rgb(34, 35, 43);
+    c[ImGuiCol_Border]           = rgb(57, 57, 67);
+
+    c[ImGuiCol_FrameBg]          = rgb(41, 42, 52);
+    c[ImGuiCol_FrameBgHovered]   = rgb(54, 54, 69);
+    c[ImGuiCol_FrameBgActive]    = rgb(64, 63, 82);
+
+    c[ImGuiCol_TitleBg]          = rgb(30, 31, 39);
+    c[ImGuiCol_TitleBgActive]    = rgb(34, 35, 43);
+    c[ImGuiCol_MenuBarBg]        = rgb(34, 35, 43);
+
+    c[ImGuiCol_Button]           = rgb(48, 48, 63);
+    c[ImGuiCol_ButtonHovered]    = rgb(61, 60, 79);
+    c[ImGuiCol_ButtonActive]     = rgb(75, 73, 96);
+    c[ImGuiCol_Header]           = rgb(48, 48, 63);
+    c[ImGuiCol_HeaderHovered]    = rgb(61, 60, 79);
+    c[ImGuiCol_HeaderActive]     = rgb(75, 73, 96);
+
+    c[ImGuiCol_CheckMark]        = rgb(176, 172, 203);
+    c[ImGuiCol_SliderGrab]       = rgb(135, 132, 168);
+    c[ImGuiCol_SliderGrabActive] = rgb(176, 172, 203);
+    c[ImGuiCol_Tab]              = rgb(34, 35, 43);
+    c[ImGuiCol_TabHovered]       = rgb(61, 60, 79);
+    c[ImGuiCol_TabActive]        = rgb(48, 48, 63);
+
+    style.WindowRounding    = 6.0f;
+    style.ChildRounding     = 5.0f;
+    style.FrameRounding     = 4.0f;
+    style.PopupRounding     = 5.0f;
+    style.ScrollbarRounding = 8.0f;
+    style.TabRounding       = 4.0f;
+    style.FramePadding      = ImVec2(8.0f, 5.0f);
+    style.ItemSpacing       = ImVec2(8.0f, 6.0f);
 }

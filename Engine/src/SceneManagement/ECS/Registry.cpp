@@ -95,3 +95,17 @@ bool Registry::RegisterLuaComponent(LuaComponentSchema schema, std::string& erro
     mLuaComponents.emplace(schema.name, std::move(schema));
     return true;
 }
+
+void Registry::RemoveLuaComponent(Entity entity, const std::string& name) {
+    if (entity.mRegistryHandle != this || !entity.IsValid()) {
+        return;
+    }
+
+    auto it = mLuaComponents.find(name);
+    if (it == mLuaComponents.end()) {
+        return;
+    }
+
+    auto& storage = mRegistry.storage<LuaComponentData>(it->second.storageID);
+    storage.remove(entity.GetHandle());
+}

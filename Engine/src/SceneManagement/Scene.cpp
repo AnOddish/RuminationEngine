@@ -22,7 +22,7 @@ Scene::Scene(){
     entt::meta_factory<CameraComponent>()
         .type("Camera Component")
         .data<&CameraComponent::zoom, entt::as_ref_t>("zoom"_hs, "Zoom")
-        .data<&CameraComponent::mainCamera, entt::as_ref_t>("main"_hs, "Is main camera");
+        .data<&CameraComponent::mainCamera, entt::as_ref_t>("main"_hs, "Main camera?");
     
     mRegistry.RegisterComponent<CameraComponent>("Camera Component");
 

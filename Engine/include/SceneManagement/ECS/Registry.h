@@ -55,7 +55,6 @@ namespace RUM{
             mRegistry.remove<Component>(entity);
         }
 
-
         template <typename Component>
         Component& Patch(entt::entity entity) {
             return mRegistry.patch<Component>(entity);
@@ -88,6 +87,8 @@ namespace RUM{
 
             return &storage.get(entity);
         }
+
+        void RemoveLuaComponent(Entity entity, const std::string& name);
 
         ComponentInfo* GetComponentInfo(entt::id_type id) {
             auto it = mComponents.find(id);

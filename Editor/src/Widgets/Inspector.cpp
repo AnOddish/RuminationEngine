@@ -6,6 +6,15 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include <Core/ServiceLocator.h>
+#include <algorithm>
+#include <cfloat>
+
+namespace {
+float GetPropertyLabelColumnWidth() {
+    const float availableWidth = ImGui::GetContentRegionAvail().x;
+    return std::max(1.0f, availableWidth * 0.42f);
+}
+}
 
 Inspector::Inspector(RUM::Scene& scene, RUM::Entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
 
@@ -13,11 +22,12 @@ void Inspector::OnImGuiRender() {
     
     ImGui::Begin("Inspector");
     if (!selectedEntity->IsValid()){
-        ImGui::SeparatorText("No Entity Selected");
+        ImGui::TextDisabled("No Entity Selected");
         ImGui::End();
         return;
     }
-    ImGui::SeparatorText(selectedEntity->Get<RUM::TagComponent>().tag.c_str());
+    ImGui::Text("%s", selectedEntity->Get<RUM::TagComponent>().tag.c_str());
+    ImGui::SameLine();
     if (ImGui::Button("Rename")) {
         ImGui::OpenPopup("RenameEntity");
     }
@@ -44,16 +54,21 @@ void Inspector::OnImGuiRender() {
     if (ImGui::BeginPopup("AddComponent")){
         const auto& components = scene.mRegistry.GetRegisteredComponents();
         ImGui::SeparatorText("Native Components");
-        for (const auto& component : components) {
-            if (ImGui::Selectable(component.second.name.c_str())){
-                selectedEntity->AddComponent(component.second.name);
-                //scene.mRegistry.AddComponent(*selectedEntity, component.second.name);
+        for (const auto& [id, info] : components) {
+            if (info.has(*selectedEntity)){
+                continue;
+            }
+            if (ImGui::Selectable(info.name.c_str())){
+                selectedEntity->AddComponent(info.name);
             }
         }
         ImGui::SeparatorText("Lua Components");
         const auto& luaComponents = scene.mRegistry.GetLuaComponents();
-        for (const auto& component : luaComponents) {
-            const auto& name = component.first;
+        for (const auto& [name, schema] : luaComponents) {
+            if (selectedEntity->GetLuaComponentData(name) != nullptr){
+                continue;
+            }
+
             if (ImGui::Selectable(name.c_str())) {
                 selectedEntity->AddComponent(name);
             }
@@ -74,59 +89,95 @@ void Inspector::DrawAllComponents() {
         if (!component){
             continue;
         }
-        if (ImGui::CollapsingHeader(info.name.c_str())) {
-            DrawComponent(component);
-            std::string label = "Remove##" + std::to_string(id);
-            if (ImGui::Button(label.c_str())) {
+            const bool expanded = ImGui::CollapsingHeader(
+                info.name.c_str(),
+                ImGuiTreeNodeFlags_AllowOverlap
+            );
+
+            const float buttonWidth =
+                ImGui::CalcTextSize("Remove").x +
+                ImGui::GetStyle().FramePadding.x * 2.0f;
+
+            ImGui::SameLine(
+                ImGui::GetWindowWidth() -
+                ImGui::GetStyle().WindowPadding.x -
+                buttonWidth
+            );
+
+            ImGui::PushID(static_cast<int>(id));
+            const bool remove = ImGui::SmallButton("Remove");
+            ImGui::PopID();
+
+            if (remove) {
                 info.remove(*selectedEntity);
+                continue;
             }
-        }
+
+            if (expanded) {
+                ImGui::PushID(info.name.c_str());
+                DrawComponent(component);
+                ImGui::PopID();
+            }
     }
 
     for (auto& [name, schema] : scene.mRegistry.GetLuaComponents()) {
         auto* data = selectedEntity->GetLuaComponentData(name);
         if (!data) {
-            continue; // This entity doesn't have this Lua component.
+            continue;
         }
-        if (ImGui::CollapsingHeader(name.c_str())) {
-            for (const auto& field : schema.fields) {
-                auto value = data->fields.find(field.name);
-                if (value == data->fields.end()) {
-                    continue;
-                }
 
-                ImGui::PushID(name.c_str());
-                ImGui::PushID(field.name.c_str());
+        const bool expanded = ImGui::CollapsingHeader(
+            name.c_str(),
+            ImGuiTreeNodeFlags_AllowOverlap
+        );
 
-                std::visit([&](auto& item) {
-                    using T = std::decay_t<decltype(item)>;
+        const float buttonWidth =
+            ImGui::CalcTextSize("Remove").x +
+            ImGui::GetStyle().FramePadding.x * 2.0f;
 
-                    if constexpr (std::is_same_v<T, bool>) {
-                        ImGui::Checkbox(field.name.c_str(), &item);
-                    } else if constexpr (std::is_same_v<T, int>) {
-                        ImGui::DragInt(field.name.c_str(), &item);
-                    } else if constexpr (std::is_same_v<T, float>) {
-                        ImGui::DragFloat(field.name.c_str(), &item);
-                    } else if constexpr (std::is_same_v<T, glm::vec2>) {
-                        ImGui::DragFloat2(field.name.c_str(), &item.x);
-                    } else if constexpr (std::is_same_v<T, std::string>) {
-                        char buffer[256]{};
-                        std::snprintf(buffer, sizeof(buffer), "%s", item.c_str());
-                        if (ImGui::InputText(field.name.c_str(), buffer, sizeof(buffer))) {
-                            item = buffer;
-                        }
-                    }
-                }, value->second);
+        ImGui::SameLine(
+            ImGui::GetWindowWidth() -
+            ImGui::GetStyle().WindowPadding.x -
+            buttonWidth
+        );
 
-                ImGui::PopID();
-                ImGui::PopID();
-            }
+        ImGui::PushID(name.c_str());
+        const bool remove = ImGui::SmallButton("Remove");
+        ImGui::PopID();
+
+        if (remove) {
+            scene.mRegistry.RemoveLuaComponent(*selectedEntity, name);
+            continue;
+        }
+
+        if (expanded) {
+            ImGui::PushID(name.c_str());
+            DrawComponent(data, schema);
+            ImGui::PopID();
         }
     }
 }
 
 void Inspector::DrawComponent(entt::meta_any& component) {
     entt::meta_type type = component.type();
+    const float labelColumnWidth = GetPropertyLabelColumnWidth();
+    const ImVec2 cellPadding = ImGui::GetStyle().CellPadding;
+    ImGui::PushStyleVar(
+        ImGuiStyleVar_CellPadding,
+        ImVec2(cellPadding.x + 6.0f, cellPadding.y));
+
+    if (!ImGui::BeginTable(
+            "NativeComponentFieldsAligned", 2,
+            ImGuiTableFlags_SizingStretchProp |
+            ImGuiTableFlags_RowBg |
+            ImGuiTableFlags_BordersInnerV |
+            ImGuiTableFlags_NoSavedSettings)) {
+        ImGui::PopStyleVar();
+        return;
+    }
+
+    ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, labelColumnWidth);
+    ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
 
     for (auto&& [id, data] : type.data()) {
         entt::meta_any value = data.get(component);
@@ -135,17 +186,91 @@ void Inspector::DrawComponent(entt::meta_any& component) {
             continue;
         }
 
-        DrawValue(id, data, value);
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        std::string label{data.name()};
+        if (label.empty()) {
+            label = "Unnamed";
+        }
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextWrapped("%s", label.c_str());
+
+        ImGui::TableSetColumnIndex(1);
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        ImGui::PushID(static_cast<int>(id));
+        DrawValue(value);
+        ImGui::PopID();
     }
+
+    ImGui::EndTable();
+    ImGui::PopStyleVar();
 }
 
-void Inspector::DrawValue(entt::id_type id, entt::meta_data data, entt::meta_any& value) {
-    std::string label{data.name()};
+void Inspector::DrawComponent(RUM::LuaComponentData* data, const RUM::LuaComponentSchema& schema) {
+    const float labelColumnWidth = GetPropertyLabelColumnWidth();
+    const ImVec2 cellPadding = ImGui::GetStyle().CellPadding;
+    ImGui::PushStyleVar(
+        ImGuiStyleVar_CellPadding,
+        ImVec2(cellPadding.x + 6.0f, cellPadding.y));
 
-    if (label.empty()) {
-        label = "Unnamed";
+    if (!data || !ImGui::BeginTable(
+            "LuaComponentFieldsAligned", 2,
+            ImGuiTableFlags_SizingStretchProp |
+            ImGuiTableFlags_RowBg |
+            ImGuiTableFlags_BordersInnerV |
+            ImGuiTableFlags_NoSavedSettings)) {
+        ImGui::PopStyleVar();
+        return;
     }
-    std::string imguiLabel = label + "##" + std::to_string(id);
+
+    ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, labelColumnWidth);
+    ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
+
+    for (const auto& field : schema.fields) {
+        auto value = data->fields.find(field.name);
+        if (value == data->fields.end()) {
+            continue;
+        }
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextWrapped("%s", field.name.c_str());
+
+        ImGui::TableSetColumnIndex(1);
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        ImGui::PushID(field.name.c_str());
+
+        std::visit([&](auto& item) {
+            using T = std::decay_t<decltype(item)>;
+
+            if constexpr (std::is_same_v<T, bool>) {
+                ImGui::Checkbox("##value", &item);
+            } else if constexpr (std::is_same_v<T, int>) {
+                ImGui::DragInt("##value", &item);
+            } else if constexpr (std::is_same_v<T, float>) {
+                ImGui::DragFloat("##value", &item);
+            } else if constexpr (std::is_same_v<T, glm::vec2>) {
+                ImGui::DragFloat2("##value", &item.x);
+            } else if constexpr (std::is_same_v<T, std::string>) {
+                char buffer[256]{};
+                std::snprintf(buffer, sizeof(buffer), "%s", item.c_str());
+                if (ImGui::InputText("##value", buffer, sizeof(buffer))) {
+                    item = buffer;
+                }
+            }
+        }, value->second);
+
+        ImGui::PopID();
+    }
+
+    ImGui::EndTable();
+    ImGui::PopStyleVar();
+}
+
+
+void Inspector::DrawValue(entt::meta_any& value) {
+    std::string imguiLabel = "##value";
 
     entt::meta_type type = value.type();
     if (type == entt::resolve<float>()) {
