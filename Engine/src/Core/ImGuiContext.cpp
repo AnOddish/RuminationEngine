@@ -53,40 +53,40 @@ void RUM::ImGuiContext::ApplyTheme() {
     ImGui::StyleColorsDark();
 
     ImGuiStyle& style = ImGui::GetStyle();
-    ImVec4* c = style.Colors;
+    ImVec4* colour = style.Colors;
 
     const auto rgb = [](int r, int g, int b, float a = 1.0f) {
         return ImVec4(r / 255.0f, g / 255.0f, b / 255.0f, a);
     };
 
-    c[ImGuiCol_Text]             = rgb(229, 228, 235);
-    c[ImGuiCol_TextDisabled]     = rgb(170, 169, 181);
-    c[ImGuiCol_WindowBg]         = rgb(26, 27, 34);
-    c[ImGuiCol_ChildBg]          = rgb(34, 35, 43);
-    c[ImGuiCol_PopupBg]          = rgb(34, 35, 43);
-    c[ImGuiCol_Border]           = rgb(57, 57, 67);
+    colour[ImGuiCol_Text]             = rgb(229, 228, 235);
+    colour[ImGuiCol_TextDisabled]     = rgb(170, 169, 181);
+    colour[ImGuiCol_WindowBg]         = rgb(26, 27, 34);
+    colour[ImGuiCol_ChildBg]          = rgb(34, 35, 43);
+    colour[ImGuiCol_PopupBg]          = rgb(34, 35, 43);
+    colour[ImGuiCol_Border]           = rgb(57, 57, 67);
 
-    c[ImGuiCol_FrameBg]          = rgb(41, 42, 52);
-    c[ImGuiCol_FrameBgHovered]   = rgb(54, 54, 69);
-    c[ImGuiCol_FrameBgActive]    = rgb(64, 63, 82);
+    colour[ImGuiCol_FrameBg]          = rgb(41, 42, 52);
+    colour[ImGuiCol_FrameBgHovered]   = rgb(54, 54, 69);
+    colour[ImGuiCol_FrameBgActive]    = rgb(64, 63, 82);
 
-    c[ImGuiCol_TitleBg]          = rgb(30, 31, 39);
-    c[ImGuiCol_TitleBgActive]    = rgb(34, 35, 43);
-    c[ImGuiCol_MenuBarBg]        = rgb(34, 35, 43);
+    colour[ImGuiCol_TitleBg]          = rgb(30, 31, 39);
+    colour[ImGuiCol_TitleBgActive]    = rgb(34, 35, 43);
+    colour[ImGuiCol_MenuBarBg]        = rgb(34, 35, 43);
 
-    c[ImGuiCol_Button]           = rgb(48, 48, 63);
-    c[ImGuiCol_ButtonHovered]    = rgb(61, 60, 79);
-    c[ImGuiCol_ButtonActive]     = rgb(75, 73, 96);
-    c[ImGuiCol_Header]           = rgb(48, 48, 63);
-    c[ImGuiCol_HeaderHovered]    = rgb(61, 60, 79);
-    c[ImGuiCol_HeaderActive]     = rgb(75, 73, 96);
+    colour[ImGuiCol_Button]           = rgb(48, 48, 63);
+    colour[ImGuiCol_ButtonHovered]    = rgb(61, 60, 79);
+    colour[ImGuiCol_ButtonActive]     = rgb(75, 73, 96);
+    colour[ImGuiCol_Header]           = rgb(48, 48, 63);
+    colour[ImGuiCol_HeaderHovered]    = rgb(61, 60, 79);
+    colour[ImGuiCol_HeaderActive]     = rgb(75, 73, 96);
 
-    c[ImGuiCol_CheckMark]        = rgb(176, 172, 203);
-    c[ImGuiCol_SliderGrab]       = rgb(135, 132, 168);
-    c[ImGuiCol_SliderGrabActive] = rgb(176, 172, 203);
-    c[ImGuiCol_Tab]              = rgb(34, 35, 43);
-    c[ImGuiCol_TabHovered]       = rgb(61, 60, 79);
-    c[ImGuiCol_TabActive]        = rgb(48, 48, 63);
+    colour[ImGuiCol_CheckMark]        = rgb(176, 172, 203);
+    colour[ImGuiCol_SliderGrab]       = rgb(135, 132, 168);
+    colour[ImGuiCol_SliderGrabActive] = rgb(176, 172, 203);
+    colour[ImGuiCol_Tab]              = rgb(34, 35, 43);
+    colour[ImGuiCol_TabHovered]       = rgb(61, 60, 79);
+    colour[ImGuiCol_TabActive]        = rgb(48, 48, 63);
 
     style.WindowRounding    = 6.0f;
     style.ChildRounding     = 5.0f;

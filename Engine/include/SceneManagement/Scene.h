@@ -6,6 +6,11 @@
 #include "Core/Renderer.h"
 
 namespace RUM{
+    struct SystemInfo {
+        std::string name;
+        std::vector<std::string> requiredComponents;
+    };
+
     class Scene {
     public:
         Scene();
@@ -19,6 +24,7 @@ namespace RUM{
         Registry mRegistry;
 
         std::vector<std::string> GetSystemNames();
+        std::vector<SystemInfo> GetSystemInfo() const;
 
     private:
         std::vector<std::unique_ptr<System>> mSystems;

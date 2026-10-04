@@ -66,3 +66,17 @@ std::vector<std::string> Scene::GetSystemNames() {
     }
     return std::move(names);
 }
+
+std::vector<SystemInfo> Scene::GetSystemInfo() const {
+    std::vector<SystemInfo> systems;
+    systems.reserve(mSystems.size());
+
+    for (const auto& system : mSystems) {
+        systems.push_back({
+            system->mName,
+            system->GetRequiredComponents()
+        });
+    }
+
+    return systems;
+}

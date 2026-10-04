@@ -11,7 +11,6 @@ namespace RUM{
         void Update(Registry& registry, float dt) override;
 
     private:
-        std::vector<std::string> mRequiredComponents;
         sol::protected_function mUpdateFunction;
     };
 }
