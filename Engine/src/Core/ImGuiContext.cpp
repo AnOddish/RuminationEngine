@@ -84,9 +84,12 @@ void RUM::ImGuiContext::ApplyTheme() {
     colour[ImGuiCol_CheckMark]        = rgb(176, 172, 203);
     colour[ImGuiCol_SliderGrab]       = rgb(135, 132, 168);
     colour[ImGuiCol_SliderGrabActive] = rgb(176, 172, 203);
-    colour[ImGuiCol_Tab]              = rgb(34, 35, 43);
-    colour[ImGuiCol_TabHovered]       = rgb(61, 60, 79);
-    colour[ImGuiCol_TabActive]        = rgb(48, 48, 63);
+
+    colour[ImGuiCol_Tab]                 = rgb(43, 43, 47);
+    colour[ImGuiCol_TabDimmed]           = rgb(43, 43, 47);
+    colour[ImGuiCol_TabSelected]         = rgb(48, 48, 63);
+    colour[ImGuiCol_TabDimmedSelected]   = rgb(43, 43, 47);
+    colour[ImGuiCol_TabHovered]          = rgb(61, 60, 79);
 
     style.WindowRounding    = 6.0f;
     style.ChildRounding     = 5.0f;
