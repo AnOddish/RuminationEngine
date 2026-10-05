@@ -5,7 +5,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-#include "core/ServiceLocator.h"
+#include "Core/ServiceLocator.h"
 
 using namespace RUM;
 

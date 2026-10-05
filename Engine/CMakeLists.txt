@@ -35,6 +35,7 @@ target_link_libraries(Engine
  PUBLIC
     SDL3::SDL3
     imgui
+    box2d
     EnTT::EnTT
     glm::glm
     lua_static

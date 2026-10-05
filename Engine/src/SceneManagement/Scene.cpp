@@ -5,6 +5,7 @@
 #include "Core/ServiceLocator.h"
 
 #include <entt/entt.hpp>
+#include "SceneManagement/ECS/PhysicsComponents.h"
 
 using namespace RUM;
 
@@ -32,6 +33,33 @@ Scene::Scene(){
         .data<&TextureComponent::layer, entt::as_ref_t>("layer"_hs, "Render Layer");
 
     mRegistry.RegisterComponent<TextureComponent>("Texture Component");
+
+    entt::meta_factory<BodyType>()
+        .type("BodyType"_hs)
+        .data<BodyType::Static>("Static"_hs, "Static")
+        .data<BodyType::Kinematic>("Kinematic"_hs, "Kinematic")
+        .data<BodyType::Dynamic>("Dynamic"_hs, "Dynamic");
+
+    entt::meta_factory<RigidbodyComponent>()
+        .type("Rigidbody Component")
+        .data<&RigidbodyComponent::type, entt::as_ref_t>("type"_hs, "Body Type")
+        .data<&RigidbodyComponent::fixedRotation, entt::as_ref_t>("fixedRotation"_hs, "Fixed Rotation")
+        .data<&RigidbodyComponent::gravityScale, entt::as_ref_t>("gravityScale"_hs, "Gravity Scale")
+        .data<&RigidbodyComponent::linearDamping, entt::as_ref_t>("linearDamping"_hs, "Linear Damping")
+        .data<&RigidbodyComponent::angularDamping, entt::as_ref_t>("angularDamping"_hs, "Angular Damping")
+        .data<&RigidbodyComponent::bullet, entt::as_ref_t>("bullet"_hs, "Is Bullet");
+
+    mRegistry.RegisterComponent<RigidbodyComponent>("Rigidbody Component");
+
+    entt::meta_factory<ColliderComponent>()
+        .type("Collider Component")
+        .data<&ColliderComponent::shape, entt::as_ref_t>("shape"_hs, "Shape")
+        .data<&ColliderComponent::density, entt::as_ref_t>("density"_hs, "Density")
+        .data<&ColliderComponent::friction, entt::as_ref_t>("friction"_hs, "Friction")
+        .data<&ColliderComponent::restitution, entt::as_ref_t>("resititution"_hs, "Restitution")
+        .data<&ColliderComponent::isSensor, entt::as_ref_t>("isSensor"_hs, "Is Sensor");
+    
+    mRegistry.RegisterComponent<ColliderComponent>("Collider Component");
 }
 
 void Scene::Update(float dt) {

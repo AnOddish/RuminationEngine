@@ -34,7 +34,12 @@ FetchContent_Declare(
     GIT_REPOSITORY "https://github.com/walterschell/Lua"
     GIT_TAG v5.4.7
 )
-FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic)
+FetchContent_Declare(
+    box2d
+    GIT_REPOSITORY "https://github.com/erincatto/box2d.git"
+    GIT_TAG v3.1.1
+)
+FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic box2d)
 
 include(imgui.cmake)
 

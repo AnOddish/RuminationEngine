@@ -2,10 +2,13 @@
 
 
 #include <SceneManagement/ECS/Components.h>
+#include <SceneManagement/ECS/PhysicsComponents.h>
 #include <SceneManagement/ECS/Entity.h>
-#include <glm/gtc/type_ptr.hpp>
 
 #include <Core/ServiceLocator.h>
+
+#include <glm/gtc/type_ptr.hpp>
+
 #include <algorithm>
 #include <cfloat>
 
@@ -287,6 +290,37 @@ void Inspector::DrawValue(entt::meta_any& value) {
     } else if (type == entt::resolve<RUM::AssetID>()) {
         RUM::AssetID& val = value.cast<RUM::AssetID&>();
         DrawImage(val);
+    } else if (type == entt::resolve<std::variant<RUM::BoxCollider, RUM::CircleCollider>>()){
+        auto& shape = value.cast<std::variant<RUM::BoxCollider, RUM::CircleCollider>&>();
+
+        const char* shapeNames[] = {"Box", "Circle"};
+        int selected = static_cast<int>(shape.index());
+
+        if (ImGui::Combo("Shape", &selected, shapeNames, IM_ARRAYSIZE(shapeNames))) {
+            if (selected == 0) {
+                shape.emplace<RUM::BoxCollider>();
+            } else {
+                shape.emplace<RUM::CircleCollider>();
+            }
+        }
+
+        std::visit([](auto& geometry) {
+            using T = std::decay_t<decltype(geometry)>;
+
+            if constexpr (std::is_same_v<T, RUM::BoxCollider>) {
+                ImGui::DragFloat2("Size", &geometry.size.x);
+            } else {
+                ImGui::DragFloat("Radius", &geometry.radius);
+            }
+        }, shape);
+    } else if (type == entt::resolve<RUM::BodyType>()){
+        const char* names[] = {"Static", "Kinematic", "Dynamic"};
+        auto& bodyType = value.cast<RUM::BodyType&>();
+        int selected = static_cast<int>(bodyType);
+
+        if (ImGui::Combo("##value", &selected, names, IM_ARRAYSIZE(names))) {
+            bodyType = static_cast<RUM::BodyType>(selected);
+        }
     }
 }
 
