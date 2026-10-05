@@ -5,10 +5,10 @@
 
 using namespace RUM;
 
-LuaSystem::LuaSystem(std::string name, std::optional<sol::protected_function> update, std::optional<sol::protected_function> lateUpdate,std::vector<std::string> requiredComponents) {
+LuaSystem::LuaSystem(std::string name, std::optional<sol::protected_function> update, std::optional<sol::protected_function> fixedUpdate,std::vector<std::string> requiredComponents) {
     mName = name;
     mUpdateFunction = std::move(update);
-    mLateUpdateFunction = std::move(lateUpdate);
+    mFixedUpdateFunction = std::move(fixedUpdate);
     mRequiredComponents = std::move(requiredComponents);
 }
 
@@ -28,14 +28,14 @@ void LuaSystem::Update(Registry& registry,float dt){
     }
 }
 
-void LuaSystem::LateUpdate(Registry& registry,float dt) {
-    if (!mLateUpdateFunction) return;
+void LuaSystem::FixedUpdate(Registry& registry,float fixedDt) {
+    if (!mFixedUpdateFunction) return;
 
     auto view = registry.GetRuntimeView(mRequiredComponents);
 
     for (auto& entity : view) {
         Entity currentEntity {entity, &registry};
-        sol::protected_function_result result = (*mLateUpdateFunction)(currentEntity, dt);
+        sol::protected_function_result result = (*mFixedUpdateFunction)(currentEntity, fixedDt);
 
         if (!result.valid()){
             sol::error error = result;

@@ -5,8 +5,9 @@
 #include "Core/ImGuiContext.h"
 #include "Core/ProjectManager.h"
 #include "Core/AssetManager.h"
+#include "Core/TimeManager.h"
+
 #include "Lua/LuaContext.h"
-#include "SceneManagement/Scene.h"
 
 #include "LayerStack/LayerStack.h"
 
@@ -32,7 +33,9 @@ namespace RUM{
         std::shared_ptr<LuaContext> mLuaContextPtr;
         LayerStack mLayerStack;
         ImGuiContext mImGuiContext;
+        TimeManager mTimeManager;
         std::shared_ptr<ProjectManager> mProjectManagerPtr;
+
 
         std::shared_ptr<Window> mWindowPtr;
         std::shared_ptr<Renderer> mRendererPtr;

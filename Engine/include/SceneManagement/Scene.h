@@ -10,7 +10,7 @@ namespace RUM{
         std::string name;
         std::vector<std::string> requiredComponents;
         bool hasUpdate = false;
-        bool hasLateUpdate = false;
+        bool hasFixedUpdate = false;
     };
 
     class Scene {
@@ -30,6 +30,9 @@ namespace RUM{
 
     private:
         std::vector<std::unique_ptr<System>> mSystems;
+        float mFixedAccumulator = 0.f;
+        static constexpr float FixedDt = 1.f / 60.f;
+
         friend class Widget;
     };
 }

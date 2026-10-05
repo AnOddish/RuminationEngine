@@ -54,8 +54,11 @@ void Application::Run(){
             }
         }
 
+        mTimeManager.Update();
+        float dt = mTimeManager.GetDeltaTime();
+
         for (auto& layer : mLayerStack) {
-            layer->OnUpdate(0.01f);
+            layer->OnUpdate(dt);
         }
 
         mRendererPtr->BeginFrame();

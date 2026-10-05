@@ -13,8 +13,8 @@ void SystemsWidget::OnImGuiRender(){
     }
     for (const auto& system : systems) {
         const char* callbackLabel = system.hasUpdate
-            ? (system.hasLateUpdate ? "Both" : "Update")
-            : (system.hasLateUpdate ? "Late Update" : "None");
+            ? (system.hasFixedUpdate ? "Both" : "Update")
+            : (system.hasFixedUpdate ? "Fixed Update" : "None");
 
         const bool isOpen = ImGui::TreeNode(system.name.c_str());
         ImGui::SameLine();

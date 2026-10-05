@@ -68,22 +68,22 @@ LuaLoadResult LuaContext::LoadLuaSystem(std::filesystem::path path) {
 		return {nullptr, "Lua system 'update' must be a function when provided"};
 	}
 
-	std::optional<sol::protected_function> lateUpdate;
-	sol::object lateUpdateObject = definition.get<sol::object>("late_update");
-	if (lateUpdateObject.get_type() == sol::type::function) {
-		lateUpdate = lateUpdateObject.as<sol::protected_function>();
-	} else if (lateUpdateObject.get_type() != sol::type::lua_nil) {
-		Logger::Log(Logger::ERROR, "Lua system 'late_update' must be a function when provided");
-		return {nullptr, "Lua system 'late_update' must be a function when provided"};
+	std::optional<sol::protected_function> fixedUpdate;
+	sol::object fixedUpdateObject = definition.get<sol::object>("fixed_update");
+	if (fixedUpdateObject.get_type() == sol::type::function) {
+		fixedUpdate = fixedUpdateObject.as<sol::protected_function>();
+	} else if (fixedUpdateObject.get_type() != sol::type::lua_nil) {
+		Logger::Log(Logger::ERROR, "Lua system 'fixed_update' must be a function when provided");
+		return {nullptr, "Lua system 'fixed_update' must be a function when provided"};
 	}
 
-	if (!update && !lateUpdate) {
-		Logger::Log(Logger::ERROR, "Lua system must provide 'update' or 'late_update'");
-		return {nullptr, "Lua system must provide 'update' or 'late_update'"};
+	if (!update && !fixedUpdate) {
+		Logger::Log(Logger::ERROR, "Lua system must provide 'update' or 'fixed_update'");
+		return {nullptr, "Lua system must provide 'update' or 'fixed_update'"};
 	}
 
 	std::string name = {path.filename().generic_string()};
-	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(lateUpdate), std::move(requiredComponents)), ""};
+	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(fixedUpdate), std::move(requiredComponents)), ""};
 }
 
 LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {

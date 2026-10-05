@@ -63,12 +63,16 @@ Scene::Scene(){
 }
 
 void Scene::Update(float dt) {
+    mFixedAccumulator += dt;
     for (auto& system : mSystems) {
         system->Update(mRegistry, dt);
     }
 
-    for (auto& system : mSystems) {
-        system->LateUpdate(mRegistry, dt);
+    while (mFixedAccumulator >= FixedDt) {
+        for (auto& system : mSystems) {
+            system->FixedUpdate(mRegistry, FixedDt);
+        }
+        mFixedAccumulator -= FixedDt;
     }
 }
 
@@ -108,7 +112,7 @@ std::vector<SystemInfo> Scene::GetSystemInfo() const {
             system->mName,
             system->GetRequiredComponents(),
             system->HasUpdate(),
-            system->HasLateUpdate()
+            system->HasFixedUpdate()
         });
     }
 

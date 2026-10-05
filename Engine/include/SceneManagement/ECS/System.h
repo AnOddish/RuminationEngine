@@ -12,11 +12,11 @@ namespace RUM {
 
         virtual void Update(Registry& registry, float dt) {}
         
-        virtual void LateUpdate(Registry& registry, float dt) {}
+        virtual void FixedUpdate(Registry& registry, float fixedDt) {}
 
         virtual bool HasUpdate() const { return false; }
 
-        virtual bool HasLateUpdate() const { return false; }
+        virtual bool HasFixedUpdate() const { return false; }
 
         const std::vector<std::string>& GetRequiredComponents() const {
             return mRequiredComponents;
