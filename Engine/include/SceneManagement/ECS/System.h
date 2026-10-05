@@ -10,7 +10,13 @@ namespace RUM {
     public:
         virtual ~System() = default;
 
-        virtual void Update(Registry& registry, float dt) = 0;
+        virtual void Update(Registry& registry, float dt) {}
+        
+        virtual void LateUpdate(Registry& registry, float dt) {}
+
+        virtual bool HasUpdate() const { return false; }
+
+        virtual bool HasLateUpdate() const { return false; }
 
         const std::vector<std::string>& GetRequiredComponents() const {
             return mRequiredComponents;

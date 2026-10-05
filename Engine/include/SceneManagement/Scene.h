@@ -9,6 +9,8 @@ namespace RUM{
     struct SystemInfo {
         std::string name;
         std::vector<std::string> requiredComponents;
+        bool hasUpdate = false;
+        bool hasLateUpdate = false;
     };
 
     class Scene {

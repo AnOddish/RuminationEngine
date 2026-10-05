@@ -59,16 +59,31 @@ LuaLoadResult LuaContext::LoadLuaSystem(std::filesystem::path path) {
 		requiredComponents.push_back(item.as<std::string>());
 	}
 	
+	std::optional<sol::protected_function> update;
 	sol::object updateObject = definition.get<sol::object>("update");
-	if (updateObject.get_type() != sol::type::function) {
-		Logger::Log(Logger::ERROR, "Lua system must provide an 'update' function");
-		return {nullptr, "Lua system must provide an update function"};
+	if (updateObject.get_type() == sol::type::function) {
+		update = updateObject.as<sol::protected_function>();
+	} else if (updateObject.get_type() != sol::type::lua_nil) {
+		Logger::Log(Logger::ERROR, "Lua system 'update' must be a function when provided");
+		return {nullptr, "Lua system 'update' must be a function when provided"};
 	}
 
-	sol::protected_function update = updateObject.as<sol::protected_function>();
+	std::optional<sol::protected_function> lateUpdate;
+	sol::object lateUpdateObject = definition.get<sol::object>("late_update");
+	if (lateUpdateObject.get_type() == sol::type::function) {
+		lateUpdate = lateUpdateObject.as<sol::protected_function>();
+	} else if (lateUpdateObject.get_type() != sol::type::lua_nil) {
+		Logger::Log(Logger::ERROR, "Lua system 'late_update' must be a function when provided");
+		return {nullptr, "Lua system 'late_update' must be a function when provided"};
+	}
+
+	if (!update && !lateUpdate) {
+		Logger::Log(Logger::ERROR, "Lua system must provide 'update' or 'late_update'");
+		return {nullptr, "Lua system must provide 'update' or 'late_update'"};
+	}
 
 	std::string name = {path.filename().generic_string()};
-	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(requiredComponents)), ""};
+	return {std::make_unique<LuaSystem>(name, std::move(update), std::move(lateUpdate), std::move(requiredComponents)), ""};
 }
 
 LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {

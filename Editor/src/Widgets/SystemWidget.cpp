@@ -12,7 +12,15 @@ void SystemsWidget::OnImGuiRender(){
         ImGui::TextDisabled("No systems are active in this scene.");
     }
     for (const auto& system : systems) {
-        if (ImGui::TreeNode(system.name.c_str())) {
+        const char* callbackLabel = system.hasUpdate
+            ? (system.hasLateUpdate ? "Both" : "Update")
+            : (system.hasLateUpdate ? "Late Update" : "None");
+
+        const bool isOpen = ImGui::TreeNode(system.name.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("[%s]", callbackLabel);
+
+        if (isOpen) {
             if (system.requiredComponents.empty()) {
                 ImGui::TextDisabled("No component requirements.");
             } else {

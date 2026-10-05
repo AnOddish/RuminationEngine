@@ -7,10 +7,14 @@
 namespace RUM{
     class LuaSystem : public System{
     public:
-        LuaSystem(std::string name, sol::protected_function function, std::vector<std::string> requiredComponents);
+        LuaSystem(std::string name, std::optional<sol::protected_function> update, std::optional<sol::protected_function> lateUpdate, std::vector<std::string> requiredComponents);
         void Update(Registry& registry, float dt) override;
+        void LateUpdate(Registry& registry, float dt) override;
+        bool HasUpdate() const override { return mUpdateFunction.has_value(); }
+        bool HasLateUpdate() const override { return mLateUpdateFunction.has_value(); }
 
     private:
-        sol::protected_function mUpdateFunction;
+        std::optional<sol::protected_function> mUpdateFunction;
+        std::optional<sol::protected_function> mLateUpdateFunction;
     };
 }

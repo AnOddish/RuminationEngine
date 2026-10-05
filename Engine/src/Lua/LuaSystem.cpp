@@ -5,18 +5,37 @@
 
 using namespace RUM;
 
-LuaSystem::LuaSystem(std::string name, sol::protected_function function, std::vector<std::string> requiredComponents) {
+LuaSystem::LuaSystem(std::string name, std::optional<sol::protected_function> update, std::optional<sol::protected_function> lateUpdate,std::vector<std::string> requiredComponents) {
     mName = name;
-    mUpdateFunction = std::move(function);
+    mUpdateFunction = std::move(update);
+    mLateUpdateFunction = std::move(lateUpdate);
     mRequiredComponents = std::move(requiredComponents);
 }
 
 void LuaSystem::Update(Registry& registry,float dt){
+    if (!mUpdateFunction) return;
+
     auto view = registry.GetRuntimeView(mRequiredComponents);
 
     for (auto& entity : view) {
         Entity currentEntity {entity, &registry};
-        sol::protected_function_result result = mUpdateFunction(currentEntity, dt);
+        sol::protected_function_result result = (*mUpdateFunction)(currentEntity, dt);
+
+        if (!result.valid()){
+            sol::error error = result;
+            Logger::Log(Logger::ERROR,"{}", error.what());
+        }
+    }
+}
+
+void LuaSystem::LateUpdate(Registry& registry,float dt) {
+    if (!mLateUpdateFunction) return;
+
+    auto view = registry.GetRuntimeView(mRequiredComponents);
+
+    for (auto& entity : view) {
+        Entity currentEntity {entity, &registry};
+        sol::protected_function_result result = (*mLateUpdateFunction)(currentEntity, dt);
 
         if (!result.valid()){
             sol::error error = result;

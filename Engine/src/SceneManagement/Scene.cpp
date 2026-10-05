@@ -66,6 +66,10 @@ void Scene::Update(float dt) {
     for (auto& system : mSystems) {
         system->Update(mRegistry, dt);
     }
+
+    for (auto& system : mSystems) {
+        system->LateUpdate(mRegistry, dt);
+    }
 }
 
 void Scene::Render(){
@@ -102,7 +106,9 @@ std::vector<SystemInfo> Scene::GetSystemInfo() const {
     for (const auto& system : mSystems) {
         systems.push_back({
             system->mName,
-            system->GetRequiredComponents()
+            system->GetRequiredComponents(),
+            system->HasUpdate(),
+            system->HasLateUpdate()
         });
     }
 
