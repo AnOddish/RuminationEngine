@@ -9,11 +9,10 @@
 #include <algorithm>
 #include <cfloat>
 
-namespace {
+
 float GetPropertyLabelColumnWidth() {
     const float availableWidth = ImGui::GetContentRegionAvail().x;
     return std::max(1.0f, availableWidth * 0.42f);
-}
 }
 
 Inspector::Inspector(RUM::Scene& scene, RUM::Entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
