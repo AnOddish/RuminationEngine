@@ -46,7 +46,9 @@ void Inspector::OnImGuiRender() {
     if (ImGui::BeginPopup("RenameEntity")) {
         ImGui::InputTextWithHint("##EntityRename", "new Name", renameBuffer, sizeof(renameBuffer));
         if (ImGui::IsItemDeactivatedAfterEdit()) {
-            scene.mRegistry.Patch<RUM::TagComponent>(selectedEntity->GetHandle()).tag = std::string(renameBuffer);
+            scene.mRegistry.Patch<RUM::TagComponent>(selectedEntity->GetHandle(), [&](auto& tag) {
+                tag.tag = std::string(renameBuffer);
+            });
             renameBuffer[0] = '\0';
             ImGui::CloseCurrentPopup();
         }
@@ -117,7 +119,17 @@ void Inspector::DrawAllComponents() {
 
             if (expanded) {
                 ImGui::PushID(info.name.c_str());
-                DrawComponent(component);
+                bool changed = DrawComponent(component);
+                auto entity = selectedEntity->GetHandle();
+
+                auto type = component.type();
+                if (changed && type == entt::resolve<RUM::TransformComponent>()) {
+                    scene.mRegistry.Patch<RUM::TransformComponent>(entity, [](auto&){}); 
+                }else if (changed && type == entt::resolve<RUM::RigidbodyComponent>()) {
+                    scene.mRegistry.Patch<RUM::RigidbodyComponent>(entity, [](auto&){}); 
+                } else if (changed && type == entt::resolve<RUM::ColliderComponent>()) {
+                    scene.mRegistry.Patch<RUM::ColliderComponent>(entity, [](auto&){}); 
+                } 
                 ImGui::PopID();
             }
     }
@@ -160,7 +172,7 @@ void Inspector::DrawAllComponents() {
     }
 }
 
-void Inspector::DrawComponent(entt::meta_any& component) {
+bool Inspector::DrawComponent(entt::meta_any& component) {
     entt::meta_type type = component.type();
     const float labelColumnWidth = GetPropertyLabelColumnWidth();
     const ImVec2 cellPadding = ImGui::GetStyle().CellPadding;
@@ -175,11 +187,13 @@ void Inspector::DrawComponent(entt::meta_any& component) {
             ImGuiTableFlags_BordersInnerV |
             ImGuiTableFlags_NoSavedSettings)) {
         ImGui::PopStyleVar();
-        return;
+        return false;
     }
 
     ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthFixed, labelColumnWidth);
     ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
+
+    bool changed = false;
 
     for (auto&& [id, data] : type.data()) {
         entt::meta_any value = data.get(component);
@@ -200,12 +214,13 @@ void Inspector::DrawComponent(entt::meta_any& component) {
         ImGui::TableSetColumnIndex(1);
         ImGui::SetNextItemWidth(-FLT_MIN);
         ImGui::PushID(static_cast<int>(id));
-        DrawValue(value);
+        changed |= DrawValue(value);
         ImGui::PopID();
     }
 
     ImGui::EndTable();
     ImGui::PopStyleVar();
+    return changed;
 }
 
 void Inspector::DrawComponent(RUM::LuaComponentData* data, const RUM::LuaComponentSchema& schema) {
@@ -271,22 +286,22 @@ void Inspector::DrawComponent(RUM::LuaComponentData* data, const RUM::LuaCompone
 }
 
 
-void Inspector::DrawValue(entt::meta_any& value) {
+bool Inspector::DrawValue(entt::meta_any& value) {
     std::string imguiLabel = "##value";
-
+    bool changed = false;
     entt::meta_type type = value.type();
     if (type == entt::resolve<float>()) {
         float& val = value.cast<float&>();
-        ImGui::DragFloat(imguiLabel.c_str(), &val);
+        changed |= ImGui::DragFloat(imguiLabel.c_str(), &val);
     } else if (type == entt::resolve<int>()) {
         int& val = value.cast<int&>();
-        ImGui::DragInt(imguiLabel.c_str(), &val);
+        changed |= ImGui::DragInt(imguiLabel.c_str(), &val);
     } else if (type == entt::resolve<bool>()) {
         bool& val = value.cast<bool&>();
-        ImGui::Checkbox(imguiLabel.c_str(), &val);
+        changed |= ImGui::Checkbox(imguiLabel.c_str(), &val);
     } else if (type == entt::resolve<glm::vec2>()) {
         glm::vec2& val = value.cast<glm::vec2&>();
-        ImGui::DragFloat2(imguiLabel.c_str(), glm::value_ptr(val));
+        changed |= ImGui::DragFloat2(imguiLabel.c_str(), glm::value_ptr(val));
     } else if (type == entt::resolve<RUM::AssetID>()) {
         RUM::AssetID& val = value.cast<RUM::AssetID&>();
         DrawImage(val);
@@ -296,7 +311,7 @@ void Inspector::DrawValue(entt::meta_any& value) {
         const char* shapeNames[] = {"Box", "Circle"};
         int selected = static_cast<int>(shape.index());
 
-        if (ImGui::Combo("Shape", &selected, shapeNames, IM_ARRAYSIZE(shapeNames))) {
+        if ((changed |= ImGui::Combo("Shape", &selected, shapeNames, IM_ARRAYSIZE(shapeNames)))) {
             if (selected == 0) {
                 shape.emplace<RUM::BoxCollider>();
             } else {
@@ -304,13 +319,13 @@ void Inspector::DrawValue(entt::meta_any& value) {
             }
         }
 
-        std::visit([](auto& geometry) {
+        std::visit([&](auto& geometry) {
             using T = std::decay_t<decltype(geometry)>;
 
             if constexpr (std::is_same_v<T, RUM::BoxCollider>) {
-                ImGui::DragFloat2("Size", &geometry.size.x);
+                changed |= ImGui::DragFloat2("Size", &geometry.size.x);
             } else {
-                ImGui::DragFloat("Radius", &geometry.radius);
+                changed |= ImGui::DragFloat("Radius", &geometry.radius);
             }
         }, shape);
     } else if (type == entt::resolve<RUM::BodyType>()){
@@ -318,10 +333,12 @@ void Inspector::DrawValue(entt::meta_any& value) {
         auto& bodyType = value.cast<RUM::BodyType&>();
         int selected = static_cast<int>(bodyType);
 
-        if (ImGui::Combo("##value", &selected, names, IM_ARRAYSIZE(names))) {
+        if ((changed |= ImGui::Combo("##value", &selected, names, IM_ARRAYSIZE(names)))) {
             bodyType = static_cast<RUM::BodyType>(selected);
         }
     }
+
+    return changed;
 }
 
 void Inspector::DrawImage(RUM::AssetID& asset) {

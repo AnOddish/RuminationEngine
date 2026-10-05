@@ -55,9 +55,9 @@ namespace RUM{
             mRegistry.remove<Component>(entity);
         }
 
-        template <typename Component>
-        Component& Patch(entt::entity entity) {
-            return mRegistry.patch<Component>(entity);
+        template <typename Component, typename Func>
+        Component& Patch(entt::entity entity, Func&& edit) {
+            return mRegistry.patch<Component>(entity, std::forward<Func>(edit));
         }
 
         template <typename Component>
@@ -112,6 +112,10 @@ namespace RUM{
 
     entt::registry mRegistry; 
     private:
+        void MarkPhysicsBodyDirty(entt::registry& registry, entt::entity entity);
+        void MarkPhysicsTransformDirty(entt::registry& registry, entt::entity entity);
+
+
         ComponentInfo* FindComponentByName(std::string& name) {
             for (auto& [id, info] : mComponents) {
                 if (info.name == name) {
@@ -133,5 +137,6 @@ namespace RUM{
         std::unordered_map<entt::id_type, ComponentInfo> mComponents;
         std::unordered_map<std::string, LuaComponentSchema> mLuaComponents;
         friend class Entity;
+        friend class Scene;
     };
 }

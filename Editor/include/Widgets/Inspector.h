@@ -16,8 +16,8 @@ private:
     char renameBuffer[128] = "";
 
     void DrawAllComponents();
-    void DrawComponent(entt::meta_any& component);
+    bool DrawComponent(entt::meta_any& component);
     void DrawComponent(RUM::LuaComponentData* data, const RUM::LuaComponentSchema& schema);
-    void DrawValue(entt::meta_any& value);
+    bool DrawValue(entt::meta_any& value);
     void DrawImage(RUM::AssetID& asset);
 };

@@ -2,6 +2,7 @@
 #include "SceneManagement/ECS/Entity.h"
 
 #include "SceneManagement/ECS/Components.h"
+#include "SceneManagement/ECS/PhysicsComponents.h"
 
 #include "Core/Logger.h"
 
@@ -108,4 +109,16 @@ void Registry::RemoveLuaComponent(Entity entity, const std::string& name) {
 
     auto& storage = mRegistry.storage<LuaComponentData>(it->second.storageID);
     storage.remove(entity.GetHandle());
+}
+
+void Registry::MarkPhysicsBodyDirty(entt::registry& registry, entt::entity entity) {
+    if (!registry.all_of<PhysicsBodyDirty>(entity)) {
+        registry.emplace<PhysicsBodyDirty>(entity);
+    }
+}
+
+void Registry::MarkPhysicsTransformDirty(entt::registry& registry, entt::entity entity) {
+    if (!registry.all_of<PhysicsTransformDirty>(entity)) {
+        registry.emplace<PhysicsTransformDirty>(entity);
+    }
 }

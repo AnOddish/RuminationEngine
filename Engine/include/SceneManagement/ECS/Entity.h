@@ -38,6 +38,11 @@ namespace RUM{
             mRegistryHandle->Remove<Component>(mEntityHandle);
         }
 
+        template <typename Component, typename Func>
+        void Patch(Func&& func) {
+            mRegistryHandle->Patch<Component>(mEntityHandle, std::forward<Func>(func));
+        }
+
         bool IsValid() {
             return mRegistryHandle->IsValid(mEntityHandle);
         }

@@ -1,5 +1,7 @@
 #include "Lua/LuaComponentRef.h"
 
+#include "SceneManagement/ECS/PhysicsComponents.h"
+
 using namespace RUM;
 
 LuaComponentRef::LuaComponentRef(Entity entity, std::string componentName) : mEntity(entity), mComponentName(componentName){
@@ -146,6 +148,15 @@ bool LuaComponentRef::Set(std::string field, const FieldType& newValue, std::str
 
     if (!set) {
         error = "Value type does not match the component field";
+    } else {
+        // trigger physics call backs
+        if (component.type() == entt::resolve<TransformComponent>()) {
+            mEntity.Patch<TransformComponent>([](auto&) {});
+        } else if (component.type() == entt::resolve<RigidbodyComponent>()) {
+            mEntity.Patch<RigidbodyComponent>([](auto&) {});
+        } else if (component.type() == entt::resolve<ColliderComponent>()) {
+            mEntity.Patch<ColliderComponent>([](auto&) {});
+        }
     }
 
     return set;

@@ -38,4 +38,13 @@ namespace RUM{
         float restitution = 0.0f;
         bool isSensor = false;
     };
+
+    // these are intentionally empty because its a dirty flag for either physics components
+    struct PhysicsBodyDirty{
+
+    };
+
+    struct PhysicsTransformDirty{
+
+    };
 }

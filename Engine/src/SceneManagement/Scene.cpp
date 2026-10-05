@@ -6,6 +6,7 @@
 
 #include <entt/entt.hpp>
 #include "SceneManagement/ECS/PhysicsComponents.h"
+#include "SceneManagement/ECS/Systems/PhysicsSystem.h"
 
 using namespace RUM;
 
@@ -13,12 +14,13 @@ using namespace entt::literals;
 
 Scene::Scene(){
     entt::meta_factory<TransformComponent>()
-        .type("Transform Component"_hs)
+        .type("Transform Component")
         .data<&TransformComponent::position, entt::as_ref_t>("position"_hs, "Position")
         .data<&TransformComponent::scale, entt::as_ref_t>("scale"_hs, "Scale")
         .data<&TransformComponent::rotation, entt::as_ref_t>("rotation"_hs, "Rotation");
 
     mRegistry.RegisterComponent<TransformComponent>("Transform Component");
+    mRegistry.mRegistry.on_update<TransformComponent>().connect<&Registry::MarkPhysicsTransformDirty>(mRegistry);
 
     entt::meta_factory<CameraComponent>()
         .type("Camera Component")
@@ -50,6 +52,7 @@ Scene::Scene(){
         .data<&RigidbodyComponent::bullet, entt::as_ref_t>("bullet"_hs, "Is Bullet");
 
     mRegistry.RegisterComponent<RigidbodyComponent>("Rigidbody Component");
+    mRegistry.mRegistry.on_update<RigidbodyComponent>().connect<&Registry::MarkPhysicsBodyDirty>(mRegistry);
 
     entt::meta_factory<ColliderComponent>()
         .type("Collider Component")
@@ -60,6 +63,9 @@ Scene::Scene(){
         .data<&ColliderComponent::isSensor, entt::as_ref_t>("isSensor"_hs, "Is Sensor");
     
     mRegistry.RegisterComponent<ColliderComponent>("Collider Component");
+    mRegistry.mRegistry.on_update<ColliderComponent>().connect<&Registry::MarkPhysicsBodyDirty>(mRegistry);
+
+    mSystems.push_back(std::make_unique<PhysicsSystem>());
 }
 
 void Scene::Update(float dt) {
