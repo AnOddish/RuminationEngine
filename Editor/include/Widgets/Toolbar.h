@@ -4,8 +4,11 @@
 
 #include <filesystem>
 
+#include <Core/AssetManager.h>
+
 class Toolbar : public Widget{
 public:
+    Toolbar();
     void OnImGuiRender() override;
 
 private:
@@ -13,4 +16,7 @@ private:
 
     char nameString[128] = "";
     std::filesystem::path newProjectPath;
+
+    RUM::AssetID play;
+    RUM::AssetID pause;
 };

@@ -6,6 +6,13 @@
 
 #include <iostream>
 
+Toolbar::Toolbar(){
+    auto& assetMananger = RUM::ServiceLocator::Get<RUM::AssetManager>();
+
+    play = assetMananger.ImportTexture("./assets/icons/play.png");
+    pause = assetMananger.ImportTexture("./assets/icons/pause.png");
+}
+
 void Toolbar::OnImGuiRender() {
     bool newProjectMenu = false;
     if (ImGui::BeginMainMenuBar()){
@@ -22,10 +29,8 @@ void Toolbar::OnImGuiRender() {
             ImGui::EndMenu();
         }
         const bool isPaused = RUM::ServiceLocator::Get<RUM::TimeManager>().GetPausedState();
-        const char* label = isPaused ? "⏸##Pause" : "▶##Play";
-        const float buttonWidth = ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2.0f;
-        ImGui::SetCursorPosX((ImGui::GetWindowWidth() - buttonWidth) * 0.5f);
-        if (ImGui::Button(label)) {
+        auto image = isPaused ? play : pause;
+        if (ImGui::ImageButton("##pauseButton", RUM::ServiceLocator::Get<RUM::AssetManager>().GetTexture(image), {20.f, 20.f})) {
             if (isPaused){
                 RUM::ServiceLocator::Get<RUM::TimeManager>().Resume();
             }else {
