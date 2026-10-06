@@ -2,7 +2,7 @@
 #include "SceneManagement/ECS/Entity.h"
 
 #include "SceneManagement/ECS/Components.h"
-#include "SceneManagement/ECS/PhysicsComponents.h"
+#include "Physics/PhysicsComponents.h"
 
 #include "Core/Logger.h"
 

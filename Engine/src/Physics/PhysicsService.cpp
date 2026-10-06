@@ -1,31 +1,26 @@
-#include "SceneManagement/ECS/Systems/PhysicsSystem.h"
+#include "Physics/PhysicsService.h"
 
-#include <numbers>
+#include "Physics/PhysicsHelper.h"
 
-#include <unordered_set>
 #include <algorithm>
 
 using namespace RUM;
 
-PhysicsSystem::PhysicsSystem() {
+PhysicsService::PhysicsService() {
     b2WorldDef worldDef = b2DefaultWorldDef();
 
     worldDef.gravity = {0.0f, 9.8f};
 
     mWorld = b2CreateWorld(&worldDef);
-    mName = "Physics System";
-    mRequiredComponents = {
-        "Transform Component", "Rigidbody Component", "Collider Component"
-    };
 }
 
-PhysicsSystem::~PhysicsSystem() {
+PhysicsService::~PhysicsService() {
     if (b2World_IsValid(mWorld)){
         b2DestroyWorld(mWorld);
     }
 }
 
-void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
+void PhysicsService::UpdateBodies(Registry& registry) {
     if (!b2World_IsValid(mWorld)){
         return;
     }
@@ -34,8 +29,7 @@ void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
 
     std::unordered_set<entt::entity> activeEntities;
 
-    // add new entities or recreate dirty ones
-    for (auto entity : view) {
+        for (auto entity : view) {
         activeEntities.emplace(entity);
         auto bodyIt = mBodies.find(entity);
         
@@ -75,14 +69,13 @@ void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
         }
 
         if (registry.Has<PhysicsTransformDirty>(entity)) {
-            const b2Vec2 position{ToMeters(transform.position.x), ToMeters(transform.position.y)};
-            const b2Rot rotation = b2MakeRot(ToRadians(transform.rotation));
+            const b2Vec2 position{PhysicsHelper::ToMeters(transform.position.x), PhysicsHelper::ToMeters(transform.position.y)};
+            const b2Rot rotation = b2MakeRot(PhysicsHelper::ToRadians(transform.rotation));
 
             b2Body_SetTransform(mBodies.at(entity), position, rotation);
             registry.Remove<PhysicsTransformDirty>(entity);
         }
     }
-
     // remove entities that no longer exist 
     std::erase_if(mBodies, [&](const auto& entry){
         const auto& [entity, body] = entry;
@@ -95,34 +88,14 @@ void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
         return true;
     });
 
-
-    b2World_Step(mWorld, fixedDt, 4);
-
-    for (entt::entity entity : view) {
-        const auto& rigidbody = view.get<RigidbodyComponent>(entity);
-
-        // Static and kinematic transforms are not driven by this first version.
-        if (rigidbody.type != BodyType::Dynamic) {
-            continue;
-        }
-
-        const b2BodyId body = mBodies.at(entity);
-        const b2Vec2 position = b2Body_GetPosition(body);
-        const b2Rot rotation = b2Body_GetRotation(body);
-
-        auto& transform = view.get<TransformComponent>(entity);
-
-        transform.position = {ToPixels(position.x), ToPixels(position.y)};
-        transform.rotation = ToDegrees(b2Rot_GetAngle(rotation));
-    }
 }
 
-void PhysicsSystem::CreateBody(entt::entity entity, const TransformComponent& transform, const RigidbodyComponent& rigidbody, const ColliderComponent& collider){
+void PhysicsService::CreateBody(entt::entity entity, const TransformComponent& transform, const RigidbodyComponent& rigidbody, const ColliderComponent& collider){
     b2BodyDef bodyDef = b2DefaultBodyDef();
     
     // position
-    bodyDef.position = {ToMeters(transform.position.x), ToMeters(transform.position.y)};
-    bodyDef.rotation = b2MakeRot(ToRadians(transform.rotation));
+    bodyDef.position = {PhysicsHelper::ToMeters(transform.position.x), PhysicsHelper::ToMeters(transform.position.y)};
+    bodyDef.rotation = b2MakeRot(PhysicsHelper::ToRadians(transform.rotation));
 
 
     // rigidbody
@@ -148,10 +121,8 @@ void PhysicsSystem::CreateBody(entt::entity entity, const TransformComponent& tr
     // create the collider
     CreateColliderShape(body, collider);
     mBodies[entity] = body;
-
 }
-
-void PhysicsSystem::CreateColliderShape(b2BodyId body, const ColliderComponent& collider) {
+void PhysicsService::CreateColliderShape(b2BodyId body, const ColliderComponent& collider){
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = collider.density;
     shapeDef.material.friction = collider.friction;
@@ -183,20 +154,3 @@ void PhysicsSystem::CreateColliderShape(b2BodyId body, const ColliderComponent& 
         },
         collider.shape);
 }
-
-float PhysicsSystem::ToMeters(float pixels) {
-    return pixels / mPixelsPerMeter;
-}
-
-float PhysicsSystem::ToPixels(float meters) {
-    return meters * mPixelsPerMeter;
-}
-
-float PhysicsSystem::ToRadians(float degrees) {
-    return degrees * (std::numbers::pi_v<float> / 180.f);
-}
-
-float PhysicsSystem::ToDegrees(float radians) {
-    return radians * (180.f / std::numbers::pi_v<float>);
-}
-

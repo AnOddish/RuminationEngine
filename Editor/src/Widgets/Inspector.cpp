@@ -2,7 +2,7 @@
 
 
 #include <SceneManagement/ECS/Components.h>
-#include <SceneManagement/ECS/PhysicsComponents.h>
+#include <Physics/PhysicsComponents.h>
 #include <SceneManagement/ECS/Entity.h>
 
 #include <Core/ServiceLocator.h>

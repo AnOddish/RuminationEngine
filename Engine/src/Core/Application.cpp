@@ -40,6 +40,9 @@ Application::Application(Type type) : mType(type) {
     mLuaContextPtr = std::make_shared<LuaContext>();
     ServiceLocator::Register<LuaContext>(mLuaContextPtr);
 
+    mPhysicsServicePtr = std::make_shared<PhysicsService>();
+    ServiceLocator::Register<PhysicsService>(mPhysicsServicePtr);
+
 }
 
 void Application::Run(){

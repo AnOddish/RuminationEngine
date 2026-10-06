@@ -5,8 +5,8 @@
 #include "Core/ServiceLocator.h"
 
 #include <entt/entt.hpp>
-#include "SceneManagement/ECS/PhysicsComponents.h"
-#include "SceneManagement/ECS/Systems/PhysicsSystem.h"
+#include "Physics/PhysicsComponents.h"
+#include "Physics/PhysicsSystem.h"
 
 using namespace RUM;
 

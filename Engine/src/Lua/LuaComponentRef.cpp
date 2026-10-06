@@ -1,6 +1,6 @@
 #include "Lua/LuaComponentRef.h"
 
-#include "SceneManagement/ECS/PhysicsComponents.h"
+#include "Physics/PhysicsComponents.h"
 
 using namespace RUM;
 

@@ -6,6 +6,7 @@
 #include "Core/ProjectManager.h"
 #include "Core/AssetManager.h"
 #include "Core/TimeManager.h"
+#include "Physics/PhysicsService.h"
 
 #include "Lua/LuaContext.h"
 
@@ -35,7 +36,7 @@ namespace RUM{
         ImGuiContext mImGuiContext;
         TimeManager mTimeManager;
         std::shared_ptr<ProjectManager> mProjectManagerPtr;
-
+        std::shared_ptr<PhysicsService> mPhysicsServicePtr;
 
         std::shared_ptr<Window> mWindowPtr;
         std::shared_ptr<Renderer> mRendererPtr;

@@ -20,7 +20,8 @@ target_sources(Engine PRIVATE
     src/Lua/LuaContext.cpp
     src/Lua/LuaSystem.cpp
     src/Lua/LuaComponentRef.cpp
-    src/SceneManagement/ECS/Systems/PhysicsSystem.cpp
+    src/Physics/PhysicsService.cpp
+    src/Physics/PhysicsSystem.cpp
 )
 
 target_include_directories(Engine
