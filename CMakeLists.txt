@@ -47,10 +47,11 @@ add_subdirectory(Engine)
 add_subdirectory(Editor)
 add_subdirectory(Runtime)
 
-#if (WIN32)
-#    add_custom_target(StageRuntime
-#        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:GameRuntime>
-#    )
-#    add_dependencies(GameRuntime StageRuntime)
-#    add_dependencies(Editor StageRuntime)
-#endif()
+if (WIN32)
+   add_custom_target(StageRuntime
+       COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:GameRuntime>
+       COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:Editor>
+   )
+   add_dependencies(GameRuntime StageRuntime)
+   add_dependencies(Editor StageRuntime)
+endif()

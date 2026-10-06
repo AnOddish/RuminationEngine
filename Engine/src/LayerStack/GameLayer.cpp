@@ -2,6 +2,8 @@
 
 #include "Core/ServiceLocator.h"
 
+#include "Core/TimeManager.h"
+
 using namespace RUM;
 
 void GameLayer::OnAttach() {
@@ -10,7 +12,9 @@ void GameLayer::OnAttach() {
 }
 
 void GameLayer::OnUpdate(const float& dt) {
-    mScenePtr->Update(dt);
+    if (!ServiceLocator::Get<TimeManager>().GetPausedState()){
+        mScenePtr->Update(dt);
+    }
 }
 
 void GameLayer::OnRender() {

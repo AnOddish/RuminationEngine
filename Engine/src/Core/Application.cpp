@@ -34,6 +34,9 @@ Application::Application(Type type) : mType(type) {
 
     mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
 
+    mTimeManagerPtr = std::make_shared<TimeManager>();
+    ServiceLocator::Register<TimeManager>(mTimeManagerPtr);
+
     mAssetManagerPtr = std::make_shared<AssetManager>();
     ServiceLocator::Register<AssetManager>(mAssetManagerPtr);
 
@@ -57,8 +60,8 @@ void Application::Run(){
             }
         }
 
-        mTimeManager.Update();
-        float dt = mTimeManager.GetDeltaTime();
+        mTimeManagerPtr->Update();
+        float dt = mTimeManagerPtr->GetDeltaTime();
 
         for (auto& layer : mLayerStack) {
             layer->OnUpdate(dt);

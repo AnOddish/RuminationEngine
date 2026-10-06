@@ -13,6 +13,8 @@ void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer) {
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
+    io.Fonts->AddFontFromFileTTF("./assets/fonts/Inconsolata.ttf", 15.f);
+
     ApplyTheme();
 
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());

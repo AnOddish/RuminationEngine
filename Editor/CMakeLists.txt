@@ -20,3 +20,7 @@ target_link_libraries(Editor PUBLIC
     imgui
     Engine
 )
+
+add_custom_command(TARGET Editor POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${Editor_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:Editor>/assets"
+)

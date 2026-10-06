@@ -2,6 +2,9 @@
 
 #include <Core/ServiceLocator.h>
 #include <Core/ProjectManager.h>
+#include <Core/TimeManager.h>
+
+#include <iostream>
 
 void Toolbar::OnImGuiRender() {
     bool newProjectMenu = false;
@@ -16,8 +19,18 @@ void Toolbar::OnImGuiRender() {
                 projectManager.OpenProject(project);
             }
 
-
             ImGui::EndMenu();
+        }
+        const bool isPaused = RUM::ServiceLocator::Get<RUM::TimeManager>().GetPausedState();
+        const char* label = isPaused ? "⏸##Pause" : "▶##Play";
+        const float buttonWidth = ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+        ImGui::SetCursorPosX((ImGui::GetWindowWidth() - buttonWidth) * 0.5f);
+        if (ImGui::Button(label)) {
+            if (isPaused){
+                RUM::ServiceLocator::Get<RUM::TimeManager>().Resume();
+            }else {
+                RUM::ServiceLocator::Get<RUM::TimeManager>().Pause();
+            }
         }
 
         ImGui::EndMainMenuBar();

@@ -122,6 +122,7 @@ void PhysicsService::CreateBody(entt::entity entity, const TransformComponent& t
     CreateColliderShape(body, collider);
     mBodies[entity] = body;
 }
+
 void PhysicsService::CreateColliderShape(b2BodyId body, const ColliderComponent& collider){
     b2ShapeDef shapeDef = b2DefaultShapeDef();
     shapeDef.density = collider.density;

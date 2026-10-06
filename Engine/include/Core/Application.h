@@ -34,7 +34,7 @@ namespace RUM{
         std::shared_ptr<LuaContext> mLuaContextPtr;
         LayerStack mLayerStack;
         ImGuiContext mImGuiContext;
-        TimeManager mTimeManager;
+        std::shared_ptr<TimeManager> mTimeManagerPtr;
         std::shared_ptr<ProjectManager> mProjectManagerPtr;
         std::shared_ptr<PhysicsService> mPhysicsServicePtr;
 
