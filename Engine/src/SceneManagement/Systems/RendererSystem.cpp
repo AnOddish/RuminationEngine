@@ -22,7 +22,7 @@ void RendererSystem::Render(Registry& registry) {
 	std::sort(entitiesRenderOrder.begin(), entitiesRenderOrder.end(), [&](entt::entity& a, entt::entity& b) {
 		auto& textureA = view.get<TextureComponent>(a);
 		auto& textureB = view.get<TextureComponent>(b);
-		return textureA.layer > textureB.layer;
+		return textureA.layer < textureB.layer;
 	});
 
 	for (auto& entity : entitiesRenderOrder) {
