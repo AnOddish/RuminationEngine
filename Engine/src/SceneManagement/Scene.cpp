@@ -83,22 +83,24 @@ void Scene::Update(float dt) {
 }
 
 void Scene::Render(){
-    auto& renderer = ServiceLocator::Get<Renderer>();
-    auto view = mRegistry.GetView<TransformComponent, TextureComponent>();
-    for (auto& entity : view) {
-        auto* sdlRenderer = renderer.GetRenderer();
-        auto& transform = view.get<TransformComponent>(entity);
-        auto& texture = view.get<TextureComponent>(entity);
+    //auto& renderer = ServiceLocator::Get<Renderer>();
+    //auto view = mRegistry.GetView<TransformComponent, TextureComponent>();
+    //for (auto& entity : view) {
+    //    auto* sdlRenderer = renderer.GetRenderer();
+    //    auto& transform = view.get<TransformComponent>(entity);
+    //    auto& texture = view.get<TextureComponent>(entity);
 
-        SDL_Texture* texturePtr = ServiceLocator::Get<AssetManager>().GetTexture(texture.texture);
-        float width, height; 
-        SDL_GetTextureSize(texturePtr, &width, &height);
-        SDL_FRect dst {
-            transform.position.x, transform.position.y,
-            width * transform.scale.x, height * transform.scale.y
-        };
-        SDL_RenderTextureRotated(sdlRenderer, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
-    }
+    //    SDL_Texture* texturePtr = ServiceLocator::Get<AssetManager>().GetTexture(texture.texture);
+    //    float width, height; 
+    //    SDL_GetTextureSize(texturePtr, &width, &height);
+    //    SDL_FRect dst {
+    //        transform.position.x, transform.position.y,
+    //        width * transform.scale.x, height * transform.scale.y
+    //    };
+    //    SDL_RenderTextureRotated(sdlRenderer, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
+    //}
+
+    renderer.Render(mRegistry);
 }
 
 std::vector<std::string> Scene::GetSystemNames() {

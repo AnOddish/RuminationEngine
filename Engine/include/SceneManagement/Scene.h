@@ -3,7 +3,8 @@
 #include <entt/entt.hpp>
 #include "SceneManagement/ECS/Registry.h"
 #include "SceneManagement/ECS/System.h"
-#include "Core/Renderer.h"
+
+#include "SceneManagement/Systems/RendererSystem.h"
 
 namespace RUM{
     struct SystemInfo {
@@ -29,6 +30,7 @@ namespace RUM{
         std::vector<SystemInfo> GetSystemInfo() const;
 
     private:
+        RendererSystem renderer;
         std::vector<std::unique_ptr<System>> mSystems;
         float mFixedAccumulator = 0.f;
         static constexpr float FixedDt = 1.f / 60.f;

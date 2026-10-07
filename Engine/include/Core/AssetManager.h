@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Core/Renderer.h"
-
 #include <random>
 
 // uhh this is dumb because i have to define the map exists so uhh here it is i guess

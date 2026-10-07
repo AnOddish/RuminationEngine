@@ -1,5 +1,7 @@
 #include "Core/Renderer.h"
 
+#include "Core/ServiceLocator.h"
+
 using namespace RUM;
 
 Renderer::Renderer(SDL_Window* window, const bool& editorMode) {
@@ -71,4 +73,15 @@ void Renderer::ResizeViewport(const int& width, const int& height) {
 
     mViewportWidth = width;
     mViewportHeight = height;
+}
+
+void Renderer::DrawTexture(AssetID& asset, TransformComponent& transform) {
+    SDL_Texture* texturePtr = ServiceLocator::Get<AssetManager>().GetTexture(asset);
+    float width, height;
+    SDL_GetTextureSize(texturePtr, &width, &height);
+    SDL_FRect dst{
+        transform.position.x, transform.position.y,
+        width * transform.scale.x, height * transform.scale.y
+    };
+    SDL_RenderTextureRotated(mRendererPtr, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
 }

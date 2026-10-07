@@ -6,6 +6,7 @@
 #include "stb_image.h"
 
 #include "Core/ServiceLocator.h"
+#include "Core/Renderer.h"
 
 using namespace RUM;
 

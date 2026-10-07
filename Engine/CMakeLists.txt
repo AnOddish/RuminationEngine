@@ -17,9 +17,11 @@ target_sources(Engine PRIVATE
     
     src/SceneManagement/Scene.cpp
     src/SceneManagement/ECS/Registry.cpp
+    src/SceneManagement/Systems/RendererSystem.cpp
     src/Lua/LuaContext.cpp
     src/Lua/LuaSystem.cpp
     src/Lua/LuaComponentRef.cpp
+
     src/Physics/PhysicsService.cpp
     src/Physics/PhysicsSystem.cpp
 )

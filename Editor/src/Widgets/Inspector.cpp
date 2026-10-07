@@ -358,7 +358,11 @@ void Inspector::DrawImage(RUM::AssetID& asset) {
 
     if (ImGui::BeginPopup("TexturePicker")){
         ImGui::SeparatorText("Select a texture");
-        for (auto& pickableAsset : assetManager.GetAssetIDs()) {
+        auto pickableAssets = assetManager.GetAssetIDs();
+        std::sort(pickableAssets.begin(), pickableAssets.end(), [](const RUM::AssetID& a, const RUM::AssetID& b) {
+            return a.fileName < b.fileName;
+            });
+        for (auto& pickableAsset : pickableAssets) {
             if(ImGui::Selectable(pickableAsset.fileName.c_str())){
                 asset = pickableAsset;
                 ImGui::CloseCurrentPopup();

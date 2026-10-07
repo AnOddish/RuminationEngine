@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Core/AssetManager.h"
+#include "SceneManagement/ECS/Components.h"
+
 namespace RUM{
     class Renderer{
     public:
@@ -11,6 +14,8 @@ namespace RUM{
         void Present();
 
         void ResizeViewport(const int& width, const int& height);
+
+        void DrawTexture(AssetID& asset, TransformComponent& transform);
 
         SDL_Renderer* GetRenderer() const {
             return mRendererPtr;
