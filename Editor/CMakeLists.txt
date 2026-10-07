@@ -22,5 +22,9 @@ target_link_libraries(Editor PUBLIC
 )
 
 add_custom_command(TARGET Editor POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:Editor>
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${Editor_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:Editor>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:GameRuntime>/Runtime.zip" "$<TARGET_FILE_DIR:Editor>"
 )
+
+add_dependencies(Editor GameRuntime)

@@ -44,14 +44,5 @@ FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic box2d)
 include(imgui.cmake)
 
 add_subdirectory(Engine)
-add_subdirectory(Editor)
 add_subdirectory(Runtime)
-
-if (WIN32)
-   add_custom_target(StageRuntime
-       COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:GameRuntime>
-       COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:Editor>
-   )
-   add_dependencies(GameRuntime StageRuntime)
-   add_dependencies(Editor StageRuntime)
-endif()
+add_subdirectory(Editor)

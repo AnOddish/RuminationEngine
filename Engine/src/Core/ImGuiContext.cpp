@@ -5,7 +5,7 @@
 
 using namespace RUM;
 
-void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer) {
+void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer, bool editor) {
     mRendererPtr = renderer;
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -13,7 +13,9 @@ void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer) {
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-    io.Fonts->AddFontFromFileTTF("./assets/fonts/Inconsolata.ttf", 15.f);
+    if (editor) {
+        io.Fonts->AddFontFromFileTTF("./assets/fonts/Inconsolata.ttf", 15.f);
+    }
 
     ApplyTheme();
 

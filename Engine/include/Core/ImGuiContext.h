@@ -3,7 +3,7 @@
 namespace RUM{
     class ImGuiContext {
     public:
-        void Init(SDL_Window* window, SDL_Renderer* renderer);
+        void Init(SDL_Window* window, SDL_Renderer* renderer, bool editor);
         void Shutdown();
 
         void BeginFrame();

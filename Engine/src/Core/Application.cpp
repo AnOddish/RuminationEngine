@@ -32,7 +32,7 @@ Application::Application(Type type) : mType(type) {
     mProjectManagerPtr = std::make_shared<ProjectManager>();
     ServiceLocator::Register<ProjectManager>(mProjectManagerPtr);
 
-    mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer());
+    mImGuiContext.Init(mWindowPtr->GetNativeWindow(), mRendererPtr->GetRenderer(), mType == Type::EDITOR);
 
     mTimeManagerPtr = std::make_shared<TimeManager>();
     ServiceLocator::Register<TimeManager>(mTimeManagerPtr);

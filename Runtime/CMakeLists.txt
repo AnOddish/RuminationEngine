@@ -13,3 +13,9 @@ target_link_libraries(GameRuntime PUBLIC
     imgui
     Engine
 )
+
+add_custom_command(TARGET GameRuntime POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:GameRuntime>
+    COMMAND ${CMAKE_COMMAND} -E tar cf "Runtime.zip" --format=zip $<TARGET_FILE_NAME:SDL3::SDL3> $<TARGET_FILE_NAME:GameRuntime>
+    COMMENT "Creating Runtime.zip with SDL3.dll and GameRuntime.exe"
+)
