@@ -65,6 +65,14 @@ Scene::Scene(){
     mRegistry.RegisterComponent<ColliderComponent>("Collider Component");
     mRegistry.mRegistry.on_update<ColliderComponent>().connect<&Registry::MarkPhysicsBodyDirty>(mRegistry);
 
+    entt::meta_factory<VelocityComponent>()
+        .type("Velocity Component")
+        .data<&VelocityComponent::linearVelocity, entt::as_ref_t>("linearVelocity"_hs, "Linear Velocity")
+        .data<&VelocityComponent::angularVelocity, entt::as_ref_t>("angularVelocity"_hs, "Angular Velocity");
+
+    mRegistry.RegisterComponent<VelocityComponent>("Velocity Component");
+    mRegistry.mRegistry.on_update<VelocityComponent>().connect<&Registry::MarkPhysicsVelocityDirty>(mRegistry);
+
     mSystems.push_back(std::make_unique<PhysicsSystem>());
 }
 
@@ -83,23 +91,6 @@ void Scene::Update(float dt) {
 }
 
 void Scene::Render(){
-    //auto& renderer = ServiceLocator::Get<Renderer>();
-    //auto view = mRegistry.GetView<TransformComponent, TextureComponent>();
-    //for (auto& entity : view) {
-    //    auto* sdlRenderer = renderer.GetRenderer();
-    //    auto& transform = view.get<TransformComponent>(entity);
-    //    auto& texture = view.get<TextureComponent>(entity);
-
-    //    SDL_Texture* texturePtr = ServiceLocator::Get<AssetManager>().GetTexture(texture.texture);
-    //    float width, height; 
-    //    SDL_GetTextureSize(texturePtr, &width, &height);
-    //    SDL_FRect dst {
-    //        transform.position.x, transform.position.y,
-    //        width * transform.scale.x, height * transform.scale.y
-    //    };
-    //    SDL_RenderTextureRotated(sdlRenderer, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
-    //}
-
     renderer.Render(mRegistry);
 }
 

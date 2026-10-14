@@ -122,3 +122,9 @@ void Registry::MarkPhysicsTransformDirty(entt::registry& registry, entt::entity 
         registry.emplace<PhysicsTransformDirty>(entity);
     }
 }
+
+void Registry::MarkPhysicsVelocityDirty(entt::registry& registry, entt::entity entity) {
+    if (!registry.all_of<PhysicsVelocityDirty>(entity)) {
+        registry.emplace<PhysicsVelocityDirty>(entity);
+    }
+}

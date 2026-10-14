@@ -7,7 +7,7 @@ namespace RUM{
 template<typename Component>
     void Registry::RegisterComponent(const std::string& name)
     {
-        const entt::id_type id = entt::type_hash<Component>::value();
+        constexpr entt::id_type id = entt::type_hash<Component>::value();
 
         ComponentInfo info{
             .name = name,

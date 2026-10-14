@@ -43,5 +43,13 @@ void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
 
         transform.position = {PhysicsHelper::ToPixels(position.x), PhysicsHelper::ToPixels(position.y)};
         transform.rotation = PhysicsHelper::ToDegrees(b2Rot_GetAngle(rotation));
+
+        // sync the velocity data.
+        if (registry.Has<VelocityComponent>(entity)) {
+            auto& velocity = registry.Get<VelocityComponent>(entity);
+            const b2Vec2 linearVel = b2Body_GetLinearVelocity(body);
+            velocity.linearVelocity = PhysicsHelper::ToGlm(linearVel);
+            velocity.angularVelocity = b2Body_GetAngularVelocity(body);
+        }
     }
 }

@@ -9,6 +9,9 @@
 #include <atomic>
 #include <functional>
 #include <unordered_map>
+#include <variant>
+#include <optional>
+#include <algorithm>
 
 #define SDL_MAIN_NOIMPL
 #include <SDL3/SDL.h>

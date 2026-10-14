@@ -156,6 +156,8 @@ bool LuaComponentRef::Set(std::string field, const FieldType& newValue, std::str
             mEntity.Patch<RigidbodyComponent>([](auto&) {});
         } else if (component.type() == entt::resolve<ColliderComponent>()) {
             mEntity.Patch<ColliderComponent>([](auto&) {});
+        } else if (component.type() == entt::resolve<VelocityComponent>()) {
+            mEntity.Patch<VelocityComponent>([](auto&) {});
         }
     }
 

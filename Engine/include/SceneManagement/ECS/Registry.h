@@ -114,6 +114,7 @@ namespace RUM{
     private:
         void MarkPhysicsBodyDirty(entt::registry& registry, entt::entity entity);
         void MarkPhysicsTransformDirty(entt::registry& registry, entt::entity entity);
+        void MarkPhysicsVelocityDirty(entt::registry& registry, entt::entity entity);
 
 
         ComponentInfo* FindComponentByName(std::string& name) {

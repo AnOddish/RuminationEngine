@@ -2,7 +2,7 @@
 
 #include "Physics/PhysicsHelper.h"
 
-#include <algorithm>
+
 
 using namespace RUM;
 
@@ -73,7 +73,19 @@ void PhysicsService::UpdateBodies(Registry& registry) {
             const b2Rot rotation = b2MakeRot(PhysicsHelper::ToRadians(transform.rotation));
 
             b2Body_SetTransform(mBodies.at(entity), position, rotation);
+            b2Body_SetAwake(mBodies.at(entity), true);
             registry.Remove<PhysicsTransformDirty>(entity);
+        }
+
+        if (registry.Has<PhysicsVelocityDirty>(entity)) {
+            const auto& velocity = registry.Get<VelocityComponent>(entity);
+            const b2Vec2 linearVelocity = { velocity.linearVelocity.x, velocity.linearVelocity.y };
+            //const b2Rot angluarVelocity = b2MakeRot(PhysicsHelper::ToRadians(velocity.angularVelocity));
+
+            b2Body_SetLinearVelocity(mBodies.at(entity), linearVelocity);
+            b2Body_SetAngularVelocity(mBodies.at(entity), velocity.angularVelocity);
+            b2Body_SetAwake(mBodies.at(entity), true);
+            registry.Remove<PhysicsVelocityDirty>(entity);
         }
     }
     // remove entities that no longer exist 

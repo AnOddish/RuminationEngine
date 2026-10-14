@@ -1,9 +1,10 @@
 return {
-    requires = {"Transform Component", "Speed"},
+    requires = {"Velocity Component", "Speed"},
     update = function(entity, dt) 
-        local transform = entity:get_component("Transform Component")
+        local velocity = entity:get_component("Velocity Component")
+        local angularRotation, error = velocity:get("Angular Velocity")
+	core:Log(error)
         local speed = entity:get_component("Speed"):get("speed")
-        local rotation = transform:get("rotation")
-        transform:set("rotation", rotation + speed * dt)
+        velocity:set("Angular Velocity", angularRotation + speed * dt)
     end
 }

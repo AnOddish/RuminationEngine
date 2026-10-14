@@ -1,7 +1,5 @@
 #pragma once
 
-#include <variant>
-
 namespace RUM{
     enum class BodyType{
         Static,
@@ -39,12 +37,21 @@ namespace RUM{
         bool isSensor = false;
     };
 
+    struct VelocityComponent {
+        glm::vec2 linearVelocity = { 0.f, 0.f };
+        float angularVelocity = 0;
+    };
+
     // these are intentionally empty because its a dirty flag for either physics components
     struct PhysicsBodyDirty{
 
     };
 
     struct PhysicsTransformDirty{
+
+    };
+
+    struct PhysicsVelocityDirty {
 
     };
 }

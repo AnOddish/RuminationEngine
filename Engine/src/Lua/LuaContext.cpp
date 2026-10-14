@@ -174,9 +174,12 @@ LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {
 void LuaContext::InitCore() {
 	sol::table core = state.create_named_table("core");
 
-	core.set_function("Log", [](std::string message) {
-		Logger::Log(Logger::LUA, message);
-	});
+	//core.set_function("Log", [](std::string message) {
+	//	Logger::Log(Logger::LUA, message);
+	//});
+	core.set_function("Log", [&](sol::object& variable) {
+		Logger::Log(Logger::LUA, "{}", state["to_string"][variable].);
+		});
 }
 
 void LuaContext::InitMaths() {

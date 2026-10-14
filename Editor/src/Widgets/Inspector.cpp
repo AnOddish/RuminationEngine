@@ -127,9 +127,11 @@ void Inspector::DrawAllComponents() {
                     scene.mRegistry.Patch<RUM::TransformComponent>(entity, [](auto&){}); 
                 }else if (changed && type == entt::resolve<RUM::RigidbodyComponent>()) {
                     scene.mRegistry.Patch<RUM::RigidbodyComponent>(entity, [](auto&){}); 
-                } else if (changed && type == entt::resolve<RUM::ColliderComponent>()) {
+                }else if (changed && type == entt::resolve<RUM::ColliderComponent>()) {
                     scene.mRegistry.Patch<RUM::ColliderComponent>(entity, [](auto&){}); 
-                } 
+                }else if (changed && type == entt::resolve<RUM::VelocityComponent>()) {
+                    scene.mRegistry.Patch < RUM::VelocityComponent>(entity, [](auto&) {});
+                }
                 ImGui::PopID();
             }
     }
