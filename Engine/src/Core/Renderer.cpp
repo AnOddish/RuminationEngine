@@ -80,8 +80,10 @@ void Renderer::DrawTexture(AssetID& asset, TransformComponent& transform) {
     float width, height;
     SDL_GetTextureSize(texturePtr, &width, &height);
     SDL_FRect dst{
-        transform.position.x, transform.position.y,
-        width * transform.scale.x, height * transform.scale.y
+        transform.position.x - width * transform.scale.x * 0.5f,
+        transform.position.y - height * transform.scale.y * 0.5f,
+        width * transform.scale.x,
+        height * transform.scale.y
     };
     SDL_RenderTextureRotated(mRendererPtr, texturePtr, nullptr, &dst, transform.rotation, nullptr, SDL_FLIP_NONE);
 }

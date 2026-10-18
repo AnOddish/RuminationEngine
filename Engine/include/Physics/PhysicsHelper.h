@@ -32,6 +32,20 @@ namespace RUM{
             return {vec.x, vec.y};
         }
 
+        static inline b2Vec2 ToMetersVector(const glm::vec2& pixelsPerSecond) {
+            return {
+                ToMeters(pixelsPerSecond.x),
+                ToMeters(pixelsPerSecond.y)
+            };
+        }
+
+        static inline glm::vec2 ToPixelsVector(const b2Vec2& metersPerSecond) {
+            return {
+                ToPixels(metersPerSecond.x),
+                ToPixels(metersPerSecond.y)
+            };
+        }
+
     private:
         static inline const float sPixelsPerMeter = 100.f;
     };

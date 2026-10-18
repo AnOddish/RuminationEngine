@@ -177,9 +177,19 @@ void LuaContext::InitCore() {
 	//core.set_function("Log", [](std::string message) {
 	//	Logger::Log(Logger::LUA, message);
 	//});
-	core.set_function("Log", [&](sol::object& variable) {
-		Logger::Log(Logger::LUA, "{}", state["to_string"][variable].);
-		});
+	core.set_function("Log", [&](sol::this_state luaState, sol::object value) {
+		sol::state_view currState = {luaState};
+		sol::protected_function toString = currState["tostring"];
+		sol::protected_function_result result = toString(value);
+
+		if (!result.valid()) {
+			sol::error error = result;
+			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+			return;
+		}
+
+		Logger::Log(Logger::LUA, "{}", result.get<std::string>());
+	});
 }
 
 void LuaContext::InitMaths() {

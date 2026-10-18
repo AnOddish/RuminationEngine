@@ -2,9 +2,8 @@ return {
     requires = {"Velocity Component", "Speed"},
     update = function(entity, dt) 
         local velocity = entity:get_component("Velocity Component")
-        local angularRotation, error = velocity:get("Angular Velocity")
-	core:Log(error)
+        local angularRotation = velocity:get("angularVelocity")
         local speed = entity:get_component("Speed"):get("speed")
-        velocity:set("Angular Velocity", angularRotation + speed * dt)
+        velocity:set("angularVelocity", angularRotation + speed * dt)
     end
 }

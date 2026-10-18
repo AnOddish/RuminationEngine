@@ -29,7 +29,7 @@ void PhysicsService::UpdateBodies(Registry& registry) {
 
     std::unordered_set<entt::entity> activeEntities;
 
-        for (auto entity : view) {
+    for (auto entity : view) {
         activeEntities.emplace(entity);
         auto bodyIt = mBodies.find(entity);
         
@@ -41,6 +41,18 @@ void PhysicsService::UpdateBodies(Registry& registry) {
 
         if (bodyIt == mBodies.end()) {
             CreateBody(entity, transform, rigidbody, collider);
+
+            if (rigidbody.type != BodyType::Static && registry.Has<VelocityComponent>(entity)) {
+                const auto& velocity = registry.Get<VelocityComponent>(entity);
+                const b2BodyId body = mBodies.at(entity);
+
+                b2Body_SetLinearVelocity(
+                    body,
+                    PhysicsHelper::ToMetersVector(velocity.linearVelocity));
+                b2Body_SetAngularVelocity(
+                    body,
+                    PhysicsHelper::ToRadians(velocity.angularVelocity));
+            }
         } else if (dirty) {
             /// recreate dirty bodies that got changed
             b2BodyId oldBody = bodyIt->second;
@@ -79,11 +91,10 @@ void PhysicsService::UpdateBodies(Registry& registry) {
 
         if (registry.Has<PhysicsVelocityDirty>(entity)) {
             const auto& velocity = registry.Get<VelocityComponent>(entity);
-            const b2Vec2 linearVelocity = { velocity.linearVelocity.x, velocity.linearVelocity.y };
-            //const b2Rot angluarVelocity = b2MakeRot(PhysicsHelper::ToRadians(velocity.angularVelocity));
+            const b2Vec2 linearVelocity = PhysicsHelper::ToMetersVector(velocity.linearVelocity);
 
             b2Body_SetLinearVelocity(mBodies.at(entity), linearVelocity);
-            b2Body_SetAngularVelocity(mBodies.at(entity), velocity.angularVelocity);
+            b2Body_SetAngularVelocity(mBodies.at(entity), PhysicsHelper::ToRadians(velocity.angularVelocity));
             b2Body_SetAwake(mBodies.at(entity), true);
             registry.Remove<PhysicsVelocityDirty>(entity);
         }
@@ -106,7 +117,7 @@ void PhysicsService::CreateBody(entt::entity entity, const TransformComponent& t
     b2BodyDef bodyDef = b2DefaultBodyDef();
     
     // position
-    bodyDef.position = {PhysicsHelper::ToMeters(transform.position.x), PhysicsHelper::ToMeters(transform.position.y)};
+    bodyDef.position = PhysicsHelper::ToMetersVector(transform.position);
     bodyDef.rotation = b2MakeRot(PhysicsHelper::ToRadians(transform.rotation));
 
 
@@ -151,8 +162,8 @@ void PhysicsService::CreateColliderShape(b2BodyId body, const ColliderComponent&
                 // BoxCollider::size is the full width and height.
                 // b2MakeBox expects half-width and half-height.
                 const b2Polygon box = b2MakeBox(
-                    geometry.size.x * 0.5f,
-                    geometry.size.y * 0.5f);
+                    PhysicsHelper::ToMeters(geometry.size.x) * 0.5f,
+                    PhysicsHelper::ToMeters(geometry.size.y) * 0.5f);
 
                 b2CreatePolygonShape(body, &shapeDef, &box);
             }
@@ -160,7 +171,7 @@ void PhysicsService::CreateColliderShape(b2BodyId body, const ColliderComponent&
             {
                 b2Circle circle{};
                 circle.center = {0.0f, 0.0f}; // centered on the body
-                circle.radius = geometry.radius;
+                circle.radius = PhysicsHelper::ToMeters(geometry.radius);
 
                 b2CreateCircleShape(body, &shapeDef, &circle);
             }
