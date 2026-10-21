@@ -6,6 +6,7 @@
 
 #include "Core/ServiceLocator.h"
 #include "Core/Window.h"
+#include "Core/AssetManager.h"
 
 #include "miniz.h"
 
@@ -17,7 +18,7 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     json projectFile;
 
     std::ifstream fileIn{projectPath / "GameProject.json"};
-    projectFile << fileIn;
+    fileIn >> projectFile;
     fileIn.close();
     
     std::string name = projectFile["name"];
@@ -26,6 +27,8 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
         name,
         projectPath
     );
+
+    ServiceLocator::Get<AssetManager>().LoadManifest();
 }
 
 void ProjectManager::NewProject(std::filesystem::path path, std::string name) {

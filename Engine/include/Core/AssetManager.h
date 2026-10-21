@@ -36,10 +36,19 @@ namespace RUM
     class AssetManager{
     public:
         AssetID ImportTexture(std::filesystem::path path); 
+        AssetID ImportEditorTexture(std::filesystem::path path);
         SDL_Texture* GetTexture(const AssetID& id);
         std::vector<AssetID> GetAssetIDs();
+
+        void SaveManifest();
+        void LoadManifest();
     private:
+        SDL_Texture* LoadTextureFromFile(const std::filesystem::path& absolutePath);
+
         std::unordered_map<std::filesystem::path, AssetID> mTexturePaths;
         std::unordered_map<AssetID, SDL_Texture*> mTextures;
+    
+        std::unordered_map<std::filesystem::path, AssetID> mEditorTexturePaths;
+        std::unordered_map<AssetID, SDL_Texture*> mEditorTextures;
     };
 } 

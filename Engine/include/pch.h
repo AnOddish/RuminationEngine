@@ -12,6 +12,7 @@
 #include <variant>
 #include <optional>
 #include <algorithm>
+#include <fstream>
 
 #define SDL_MAIN_NOIMPL
 #include <SDL3/SDL.h>

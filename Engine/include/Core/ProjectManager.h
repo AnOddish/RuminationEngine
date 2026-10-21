@@ -15,6 +15,13 @@ namespace RUM{
 
         std::filesystem::path FolderOpenDialogue();
         std::filesystem::path FileOpenDialogue();
+
+        std::filesystem::path GetProjectPath() const {
+            if (!mCurrentProjectPtr) {
+                return {};
+            }
+            return mCurrentProjectPtr->projectPath;
+        }
     private:
         std::unique_ptr<Project> mCurrentProjectPtr;
     };

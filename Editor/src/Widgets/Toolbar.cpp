@@ -9,8 +9,8 @@
 Toolbar::Toolbar(){
     auto& assetMananger = RUM::ServiceLocator::Get<RUM::AssetManager>();
 
-    play = assetMananger.ImportTexture("./assets/icons/play.png");
-    pause = assetMananger.ImportTexture("./assets/icons/pause.png");
+    play = assetMananger.ImportEditorTexture("./assets/icons/play.png");
+    pause = assetMananger.ImportEditorTexture("./assets/icons/pause.png");
 }
 
 void Toolbar::OnImGuiRender() {
@@ -29,6 +29,10 @@ void Toolbar::OnImGuiRender() {
                 auto& projectManager = RUM::ServiceLocator::Get<RUM::ProjectManager>();
                 auto exportLocation = projectManager.FolderOpenDialogue();
                 projectManager.Export(exportLocation);
+            }
+            if (ImGui::MenuItem("Save")){
+                auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
+                assetManager.SaveManifest();
             }
 
             ImGui::EndMenu();
