@@ -94,7 +94,7 @@ void PhysicsService::UpdateBodies(Registry& registry) {
             const b2Vec2 linearVelocity = PhysicsHelper::ToMetersVector(velocity.linearVelocity);
 
             b2Body_SetLinearVelocity(mBodies.at(entity), linearVelocity);
-            b2Body_SetAngularVelocity(mBodies.at(entity), PhysicsHelper::ToRadians(velocity.angularVelocity));
+            b2Body_SetAngularVelocity(mBodies.at(entity), velocity.angularVelocity);
             b2Body_SetAwake(mBodies.at(entity), true);
             registry.Remove<PhysicsVelocityDirty>(entity);
         }

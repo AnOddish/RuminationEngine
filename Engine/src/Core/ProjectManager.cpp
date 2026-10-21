@@ -7,6 +7,8 @@
 #include "Core/ServiceLocator.h"
 #include "Core/Window.h"
 
+#include "miniz.h"
+
 using namespace RUM;
 
 void ProjectManager::OpenProject(std::filesystem::path projectPath) {
@@ -48,6 +50,25 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
         name,
         path
     );
+}
+
+void ProjectManager::Export(std::filesystem::path path) {
+    mz_zip_archive runtimeZip{};
+    if (!mz_zip_reader_init_file(&runtimeZip, "./Runtime.zip", 0)) {
+        throw std::runtime_error("Cannot open runtime zip!");
+    }
+
+    auto exePath = (path / "GameRuntime.exe").string();
+    mz_zip_reader_extract_file_to_file(&runtimeZip, "GameRuntime.exe", exePath.c_str(), 0);
+    auto sdlPath = (path / "SDL3.dll").string();
+    mz_zip_reader_extract_file_to_file(&runtimeZip, "SDL3.dll", sdlPath.c_str(), 0);
+    
+    mz_zip_reader_end(&runtimeZip);
+
+    std::filesystem::copy(mCurrentProjectPtr->projectPath / "assets", path / "assets");
+    std::filesystem::copy(mCurrentProjectPtr->projectPath / "scenes", path / "scenes");
+    std::filesystem::copy(mCurrentProjectPtr->projectPath / "scripts", path / "scripts");
+    std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "GameProject.json", path / "GameProject.json");
 }
 
 // this is a mess since sdl uses asychronus filesystem opens

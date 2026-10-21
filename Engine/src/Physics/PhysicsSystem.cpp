@@ -49,7 +49,7 @@ void PhysicsSystem::FixedUpdate(Registry& registry, float fixedDt){
             auto& velocity = registry.Get<VelocityComponent>(entity);
             const b2Vec2 linearVel = b2Body_GetLinearVelocity(body);
             velocity.linearVelocity = PhysicsHelper::ToPixelsVector(linearVel);
-            velocity.angularVelocity = PhysicsHelper::ToDegrees(b2Body_GetAngularVelocity(body));
+            velocity.angularVelocity = b2Body_GetAngularVelocity(body);
         }
     }
 }

@@ -25,6 +25,11 @@ void Toolbar::OnImGuiRender() {
                 auto project = projectManager.FolderOpenDialogue();
                 projectManager.OpenProject(project);
             }
+            if (ImGui::MenuItem("Export")) {
+                auto& projectManager = RUM::ServiceLocator::Get<RUM::ProjectManager>();
+                auto exportLocation = projectManager.FolderOpenDialogue();
+                projectManager.Export(exportLocation);
+            }
 
             ImGui::EndMenu();
         }
