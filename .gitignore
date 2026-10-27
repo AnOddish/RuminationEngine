@@ -2,3 +2,6 @@ build
 out
 .vs
 .github
+.cache
+
+compile_commands.json
