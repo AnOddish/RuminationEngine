@@ -24,33 +24,33 @@ void RUM::ImGuiContext::Init(SDL_Window* window, SDL_Renderer* renderer, bool ed
     style.ScaleAllSizes(main_scale);
     style.FontScaleDpi = main_scale;   
 
-    ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
-    ImGui_ImplSDLRenderer3_Init(renderer);
+    //ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
+    //ImGui_ImplSDLRenderer3_Init(renderer);
 }
 
 void RUM::ImGuiContext::Shutdown() {
-    ImGui_ImplSDLRenderer3_Shutdown();
-    ImGui_ImplSDL3_Shutdown();
+    //ImGui_ImplSDLRenderer3_Shutdown();
+    //ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
 }
 
 void RUM::ImGuiContext::BeginFrame() {
-    ImGui_ImplSDLRenderer3_NewFrame();
-    ImGui_ImplSDL3_NewFrame();
+    //ImGui_ImplSDLRenderer3_NewFrame();
+    //ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     ImGui::DockSpaceOverViewport();
 }
 
 void RUM::ImGuiContext::EndFrame() {
     ImGui::Render();
-    ImGui_ImplSDLRenderer3_RenderDrawData(
-        ImGui::GetDrawData(),
-        mRendererPtr
-    );
+    //ImGui_ImplSDLRenderer3_RenderDrawData(
+    //    ImGui::GetDrawData(),
+    //    mRendererPtr
+    //);
 }
 
 void RUM::ImGuiContext::ProcessEvent(const SDL_Event& event) {
-    ImGui_ImplSDL3_ProcessEvent(&event);
+    //ImGui_ImplSDL3_ProcessEvent(&event);
 }
 
 void RUM::ImGuiContext::ApplyTheme() {

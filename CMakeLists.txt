@@ -42,11 +42,16 @@ FetchContent_Declare(
 FetchContent_Declare(
     miniz
     GIT_REPOSITORY "https://github.com/richgel999/miniz.git"
-    GIT_TAGE 3.1.2
+    GIT_TAG 3.1.2
 )
-FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic box2d miniz)
+FetchContent_Declare(
+    Gemstone
+    GIT_REPOSITORY "https://github.com/ShadySiamang287/GemStone.git"
+    GIT_TAG main
+)
+FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic box2d miniz Gemstone)
 
-include(imgui.cmake)
+# include(imgui.cmake)
 
 add_subdirectory(Engine)
 add_subdirectory(Runtime)

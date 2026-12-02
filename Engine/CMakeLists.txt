@@ -44,6 +44,7 @@ target_link_libraries(Engine
     glm::glm
     lua_static
     sol2::sol2
+    GemstoneEngine
     miniz
 PRIVATE
     nlohmann_json::nlohmann_json
