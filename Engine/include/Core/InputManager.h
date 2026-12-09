@@ -19,6 +19,9 @@ namespace RUM{
 
         std::vector<std::string> GetActionList();
         std::vector<SDL_Scancode> GetKeysFromAction(const std::string& action);
+
+        void SaveManifest();
+        void LoadManifest();
         
     private:
         std::array<bool, SDL_SCANCODE_COUNT> buttonState;

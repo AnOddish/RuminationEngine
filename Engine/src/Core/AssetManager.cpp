@@ -110,6 +110,7 @@ void AssetManager::LoadManifest() {
     std::ifstream file(projectManager.GetProjectPath() / "assets/manifest.json");
     if (!file){
         Logger::Log(Logger::ERROR, "No project asset manifest found!");
+        return;
     }
 
     using json = nlohmann::json;
