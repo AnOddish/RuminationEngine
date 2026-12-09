@@ -6,6 +6,9 @@
 #include "SceneManagement/ECS/Components.h"
 #include "SceneManagement/ECS/Entity.h"
 
+#include "Core/InputManager.h"
+#include "Core/ServiceLocator.h"
+
 #include <glm/glm.hpp>
 
 using namespace RUM;
@@ -14,6 +17,7 @@ LuaContext::LuaContext() {
 	state.open_libraries(sol::lib::base);
 
 	InitCore();
+	InitInput();
 	InitMaths();
 	InitECS();
 }
@@ -174,9 +178,6 @@ LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {
 void LuaContext::InitCore() {
 	sol::table core = state.create_named_table("core");
 
-	//core.set_function("Log", [](std::string message) {
-	//	Logger::Log(Logger::LUA, message);
-	//});
 	core.set_function("Log", [&](sol::this_state luaState, sol::object value) {
 		sol::state_view currState = {luaState};
 		sol::protected_function toString = currState["tostring"];
@@ -189,6 +190,54 @@ void LuaContext::InitCore() {
 		}
 
 		Logger::Log(Logger::LUA, "{}", result.get<std::string>());
+	});
+}
+
+void LuaContext::InitInput(){
+	sol::table input = state.create_named_table("Input");
+	input.set_function("IsActionPressed", [&](sol::this_state luaState, sol::object value) -> bool{
+		sol::state_view currState = {luaState};
+		sol::protected_function toString = currState["tostring"];
+		sol::protected_function_result result = toString(value);
+		
+		if (!result.valid()) {
+			sol::error error = result;
+			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+			return false;
+		}
+
+		auto& inputMananger = ServiceLocator::Get<InputManager>(); 
+		return inputMananger.IsActionPressed(result.get<std::string>());
+	});
+
+	input.set_function("IsActionHeld", [&](sol::this_state luaState, sol::object value) -> bool{
+		sol::state_view currState = {luaState};
+		sol::protected_function toString = currState["tostring"];
+		sol::protected_function_result result = toString(value);
+		
+		if (!result.valid()) {
+			sol::error error = result;
+			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+			return false;
+		}
+
+		auto& inputMananger = ServiceLocator::Get<InputManager>(); 
+		return inputMananger.IsActionHeld(result.get<std::string>());
+	});
+
+		input.set_function("WasActionReleased", [&](sol::this_state luaState, sol::object value) -> bool{
+		sol::state_view currState = {luaState};
+		sol::protected_function toString = currState["tostring"];
+		sol::protected_function_result result = toString(value);
+		
+		if (!result.valid()) {
+			sol::error error = result;
+			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+			return false;
+		}
+
+		auto& inputMananger = ServiceLocator::Get<InputManager>(); 
+		return inputMananger.WasActionReleased(result.get<std::string>());
 	});
 }
 

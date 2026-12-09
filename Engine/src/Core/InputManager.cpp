@@ -1,0 +1,94 @@
+#include "Core/InputManager.h"
+
+#include "Core/Logger.h"
+
+using namespace RUM;
+
+void InputManager::Update() {
+    int numberOfKeys = 0;
+    const bool* newState = SDL_GetKeyboardState(&numberOfKeys);
+
+    oldButtonState = buttonState;
+
+    std::copy_n(newState, std::min<size_t>(numberOfKeys, buttonState.size()), buttonState.begin());
+}
+
+void InputManager::CreateAction(const std::string& name) {
+    actions.emplace(name, std::set<SDL_Scancode>{});
+}
+
+void InputManager::DeleteAction(const std::string& name) {
+    actions.erase(name);
+}
+
+void InputManager::AddButtonToAction(const std::string& action, SDL_Scancode button) {
+    if (auto it = actions.find(action); it != actions.end()) {
+        it->second.insert(button);
+    }
+}
+
+void InputManager::RemoveButtonToAction(const std::string& action, SDL_Scancode button) {
+    if (auto it = actions.find(action); it != actions.end()) {
+        it->second.erase(button);
+    }
+}
+
+
+bool InputManager::IsActionPressed(const std::string& action) {
+    if (auto it = actions.find(action); it != actions.end()) { 
+        for (auto key : it->second) {
+            if (buttonState[key] && !oldButtonState[key]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    return false;
+}
+bool InputManager::IsActionHeld(const std::string& action) {
+    if (auto it = actions.find(action); it != actions.end()) {
+        for (auto key : it->second) {
+            if (buttonState[key] && oldButtonState[key]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    return false;
+}
+bool InputManager::WasActionReleased(const std::string& action) {
+    if (auto it = actions.find(action); it != actions.end()) {
+        for (auto key : it->second) {
+            if (!buttonState[key] && oldButtonState[key]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    return false;
+}
+
+std::vector<std::string> InputManager::GetActionList() {
+    std::vector<std::string> actionNames;
+    for (auto& action : actions) {
+        actionNames.push_back(action.first);
+    }
+    return std::move(actionNames);
+}
+
+std::vector<SDL_Scancode> InputManager::GetKeysFromAction(const std::string& action){
+    if (auto it = actions.find(action); it != actions.end()) {
+        std::vector<SDL_Scancode> keys;
+        for (auto key : it->second) {
+            keys.push_back(key);
+        }
+        return std::move(keys);
+    }
+
+    return {};
+}

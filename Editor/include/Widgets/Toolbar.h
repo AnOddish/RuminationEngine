@@ -13,9 +13,13 @@ public:
 
 private:
     void NewPopup();
+    void OpenActionManager();
 
     char nameString[128] = "";
+    char actionString[128] = "";
     std::filesystem::path newProjectPath;
+    char* lastButtonPressed = "\0";
+    int selectedAction = -1;
 
     RUM::AssetID play;
     RUM::AssetID pause;

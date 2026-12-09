@@ -24,6 +24,7 @@ target_sources(Engine PRIVATE
 
     src/Physics/PhysicsService.cpp
     src/Physics/PhysicsSystem.cpp
+    src/Core/InputManager.cpp
 )
 
 target_include_directories(Engine

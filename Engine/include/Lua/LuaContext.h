@@ -26,6 +26,7 @@ namespace RUM {
 	private:
 
 		void InitCore();
+		void InitInput();
 		void InitMaths();
 		void InitScene();
 		void InitECS();

@@ -6,6 +6,7 @@
 #include "Core/ProjectManager.h"
 #include "Core/AssetManager.h"
 #include "Core/TimeManager.h"
+#include "Core/InputManager.h"
 #include "Physics/PhysicsService.h"
 
 #include "Lua/LuaContext.h"
@@ -41,5 +42,6 @@ namespace RUM{
         std::shared_ptr<Window> mWindowPtr;
         std::shared_ptr<Renderer> mRendererPtr;
         std::shared_ptr<AssetManager> mAssetManagerPtr;
+        std::shared_ptr<InputManager> mInputManagerPtr;
     };
 }

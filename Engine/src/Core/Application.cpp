@@ -26,6 +26,9 @@ Application::Application(Type type) : mType(type) {
     mWindowPtr = std::make_shared<Window>(windowConfig);
     ServiceLocator::Register<Window>(mWindowPtr);
 
+    mInputManagerPtr = std::make_shared<InputManager>();
+    ServiceLocator::Register<InputManager>(mInputManagerPtr);
+
     mRendererPtr = std::make_shared<Renderer>(mWindowPtr->GetNativeWindow(), mType == Type::EDITOR);
     ServiceLocator::Register<Renderer>(mRendererPtr);
 
@@ -59,6 +62,7 @@ void Application::Run(){
                 quit = true;
             }
         }
+        mInputManagerPtr->Update();
 
         mTimeManagerPtr->Update();
         float dt = mTimeManagerPtr->GetDeltaTime();

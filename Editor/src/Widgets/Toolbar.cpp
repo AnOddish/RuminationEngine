@@ -3,8 +3,7 @@
 #include <Core/ServiceLocator.h>
 #include <Core/ProjectManager.h>
 #include <Core/TimeManager.h>
-
-#include <iostream>
+#include <Core/InputManager.h>
 
 Toolbar::Toolbar(){
     auto& assetMananger = RUM::ServiceLocator::Get<RUM::AssetManager>();
@@ -15,6 +14,7 @@ Toolbar::Toolbar(){
 
 void Toolbar::OnImGuiRender() {
     bool newProjectMenu = false;
+    bool openInputManager = false;
     if (ImGui::BeginMainMenuBar()){
         if (ImGui::BeginMenu("File")) {
             if(ImGui::MenuItem("New")) {
@@ -37,6 +37,11 @@ void Toolbar::OnImGuiRender() {
 
             ImGui::EndMenu();
         }
+
+        if (ImGui::MenuItem("Input Manager")) {
+            openInputManager = true;
+        }
+
         const bool isPaused = RUM::ServiceLocator::Get<RUM::TimeManager>().GetPausedState();
         auto image = isPaused ? play : pause;
         if (ImGui::ImageButton("##pauseButton", RUM::ServiceLocator::Get<RUM::AssetManager>().GetTexture(image), {20.f, 20.f})) {
@@ -53,7 +58,12 @@ void Toolbar::OnImGuiRender() {
     if (newProjectMenu) {
         ImGui::OpenPopup("New Project");
     }
+
+    if (openInputManager) {
+        ImGui::OpenPopup("Input Manager");
+    }
     NewPopup();
+    OpenActionManager();
 }
 
 void Toolbar::NewPopup() {
@@ -73,6 +83,108 @@ void Toolbar::NewPopup() {
         {
             projectManager.NewProject(newProjectPath, nameString);
             ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+}
+
+void Toolbar::OpenActionManager() {
+    bool unused_open = true;
+    auto& inputManager = RUM::ServiceLocator::Get<RUM::InputManager>();
+    if (ImGui::BeginPopupModal("Input Manager", &unused_open)) {
+        auto actions = inputManager.GetActionList();
+
+        ImGui::SeparatorText("Action List");
+        ImGui::SameLine();
+        if (ImGui::Button("Add Action")) {
+            ImGui::OpenPopup("Action Add");
+        }
+        ImGui::BeginChild("Action List", ImVec2(200, 0), ImGuiChildFlags_Borders);
+        if (actions.empty()) {
+            ImGui::TextDisabled("No Actions Created!");
+        } else {
+            for (int i = 0; i < actions.size(); i++) {
+                ImGui::PushID(i);
+
+                float buttonWidth = ImGui::GetFrameHeight();
+                float spacing = ImGui::GetStyle().ItemSpacing.x;
+                float selectableWidth =  ImGui::GetContentRegionAvail().x - buttonWidth - spacing;
+
+                if (ImGui::Selectable(actions[i].c_str(), selectedAction == i, ImGuiSelectableFlags_NoAutoClosePopups, ImVec2(selectableWidth, 0.f))) {
+                    selectedAction = i;
+                }
+                ImGui::SameLine();
+                if (ImGui::SmallButton("X")){
+                    if (selectedAction == i) {
+                        selectedAction = -1;
+                    }
+                    inputManager.DeleteAction(actions[i]);
+                }
+                ImGui::PopID();
+            }
+        }
+        ImGui::EndChild();
+        ImGui::SameLine();
+        ImGui::BeginChild("Edit Action", ImVec2(0, 0), ImGuiChildFlags_Borders);
+        if (selectedAction != -1) {
+            auto binds = inputManager.GetKeysFromAction(actions[selectedAction]);
+            ImGui::SeparatorText(actions[selectedAction].c_str());
+            ImGui::SameLine();
+            if (ImGui::Button("Add Bind")) {
+                ImGui::OpenPopup("Add KeyBind");
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Delete")){
+                inputManager.DeleteAction(actions[selectedAction]);
+                selectedAction = -1;
+            }
+
+            for (auto bind : binds) {
+                const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(bind));
+                ImGui::BulletText(name);
+                ImGui::SameLine();
+                std::string buttonName = "X##" + std::string(name);
+                if (ImGui::SmallButton(buttonName.c_str())) {
+                    inputManager.RemoveButtonToAction(actions[selectedAction], bind);
+                }
+            }
+        } else {
+            ImGui::SeparatorText("No Action Selected");
+        }
+
+        if (ImGui::BeginPopup("Add KeyBind")) {
+            ImGui::SeparatorText("Add Keybind");
+            ImGui::Text("Press a key (escape to cancel)");
+            int numKeys = 0;
+            const bool* state = SDL_GetKeyboardState(&numKeys);
+
+            for (int i = 0; i < numKeys; i++) {
+                if (!state[i]) continue;
+
+                if (i != SDL_SCANCODE_ESCAPE){
+                    SDL_Scancode code = static_cast<SDL_Scancode>(i);
+                    inputManager.AddButtonToAction(actions[selectedAction], code);
+                }
+                ImGui::CloseCurrentPopup();
+                break;
+            }
+            ImGui::EndPopup();
+        }
+        ImGui::EndChild();
+        if (ImGui::BeginPopup("Action Add")) {
+            ImGui::SeparatorText("Action Name");
+            ImGui::InputTextWithHint("##ActionCreate", "Action Name goes here", actionString, sizeof(actionString));
+            if(ImGui::Button("Create")) {
+                inputManager.CreateAction(std::string(actionString));
+                actionString[0] = '\0';
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if(ImGui::Button("Cancel")) {
+                actionString[0] = '\0';
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
         }
         ImGui::EndPopup();
     }
