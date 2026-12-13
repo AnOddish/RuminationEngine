@@ -8,10 +8,12 @@
 #include "Physics/PhysicsComponents.h"
 #include "Physics/PhysicsSystem.h"
 
-#include "nlohmann/json.hpp"
+#include <nlohmann/json.hpp>
 
 #include <fstream>
 #include "Core/ProjectManager.h"
+
+#include "SceneManagement/ECS/RegistrySerialise.h"
 
 using namespace RUM;
 
@@ -95,6 +97,22 @@ void Scene::Save() {
     }
 
     jsonFile["systems"] = systemArray;
+
+    RegistrySerialiser serialiser{};
+
+    entt::basic_snapshot snapshot(mRegistry.mRegistry);
+    snapshot.get<entt::entity>(serialiser)
+            .get<TagComponent>(serialiser)
+            .get<TransformComponent>(serialiser)
+            .get<CameraComponent>(serialiser)
+            .get<TextureComponent>(serialiser)
+            .get<RigidbodyComponent>(serialiser)
+            .get<ColliderComponent>(serialiser)
+            .get<VelocityComponent>(serialiser);
+
+    serialiser.Close();
+    jsonFile["entities"] = serialiser.GetRoot();
+    //snapshot.entities(serialiser).component<TagComponent, TransformComponent>(serialiser);
 
     std::string fileName = mName + ".json";
     std::ofstream fileOut = std::ofstream(projectManager.GetProjectPath() / "scenes" / fileName);
