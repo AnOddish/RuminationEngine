@@ -1,10 +1,10 @@
 #include "Widgets/SystemsWidget.h"
 
 #include <Core/ServiceLocator.h>
-#include <SceneManagement/Scene.h>
+#include <SceneManagement/SceneManager.h>
 
 void SystemsWidget::OnImGuiRender(){
-    auto& scene = RUM::ServiceLocator::Get<RUM::Scene>();
+    auto& scene = *RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
     const auto systems = scene.GetSystemInfo();
 
     ImGui::Begin("Active Systems");

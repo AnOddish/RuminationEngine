@@ -7,16 +7,16 @@
 using namespace RUM;
 
 void GameLayer::OnAttach() {
-    mScenePtr = std::make_shared<Scene>();
-    ServiceLocator::Register<Scene>(mScenePtr);
+    mSceneManagerPtr = std::make_shared<SceneManager>();
+    ServiceLocator::Register<SceneManager>(mSceneManagerPtr);
 }
 
 void GameLayer::OnUpdate(const float& dt) {
     if (!ServiceLocator::Get<TimeManager>().GetPausedState()){
-        mScenePtr->Update(dt);
+        mSceneManagerPtr->GetCurrentScene()->Update(dt);
     }
 }
 
 void GameLayer::OnRender() {
-    mScenePtr->Render();
+    mSceneManagerPtr->GetCurrentScene()->Render();
 }

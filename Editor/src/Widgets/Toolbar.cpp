@@ -4,6 +4,7 @@
 #include <Core/ProjectManager.h>
 #include <Core/TimeManager.h>
 #include <Core/InputManager.h>
+#include <SceneManagement/SceneManager.h>
 
 Toolbar::Toolbar(){
     auto& assetMananger = RUM::ServiceLocator::Get<RUM::AssetManager>();
@@ -33,6 +34,14 @@ void Toolbar::OnImGuiRender() {
             if (ImGui::MenuItem("Save")){
                 auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
                 assetManager.SaveManifest();
+            }
+
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Scene Management")) {
+            auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
+            if (ImGui::MenuItem("Save")){
+                scene->Save();
             }
 
             ImGui::EndMenu();

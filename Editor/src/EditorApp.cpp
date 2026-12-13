@@ -3,13 +3,20 @@
 #include <LayerStack/GameLayer.h>
 #include <Core/ServiceLocator.h>
 
+#include <SceneManagement/SceneManager.h>
+
 #include "EditorLayer.h"
 
 class EditorApp : public RUM::Application {
 public:
     EditorApp(Application::Type type) : Application(type){
         PushLayer(std::make_unique<RUM::GameLayer>());
-        PushLayer(std::make_unique<EditorLayer>(RUM::ServiceLocator::Get<RUM::Scene>()));
+        
+        auto& sceneManager = RUM::ServiceLocator::Get<RUM::SceneManager>();
+        sceneManager.CreateScene("Default Scene");
+        sceneManager.SetActiveScene("Default Scene");
+
+        PushLayer(std::make_unique<EditorLayer>());
     }
 };
 

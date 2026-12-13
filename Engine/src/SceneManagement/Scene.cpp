@@ -8,11 +8,16 @@
 #include "Physics/PhysicsComponents.h"
 #include "Physics/PhysicsSystem.h"
 
+#include "nlohmann/json.hpp"
+
+#include <fstream>
+#include "Core/ProjectManager.h"
+
 using namespace RUM;
 
 using namespace entt::literals;
 
-Scene::Scene(){
+Scene::Scene(const std::string& name) : mName(name){
     entt::meta_factory<TransformComponent>()
         .type("Transform Component")
         .data<&TransformComponent::position, entt::as_ref_t>("position"_hs, "Position")
@@ -74,6 +79,27 @@ Scene::Scene(){
     mRegistry.mRegistry.on_update<VelocityComponent>().connect<&Registry::MarkPhysicsVelocityDirty>(mRegistry);
 
     mSystems.push_back(std::make_unique<PhysicsSystem>());
+}
+
+void Scene::Save() {
+    using json = nlohmann::json;
+    auto& projectManager = ServiceLocator::Get<ProjectManager>();
+
+    json jsonFile = json::object();
+    jsonFile["name"] = mName;
+
+    json systemArray = json::array();
+    for (const auto& system : GetSystemNames()) {
+        std::cout << system << std::endl;
+        systemArray.push_back(system);
+    }
+
+    jsonFile["systems"] = systemArray;
+
+    std::string fileName = mName + ".json";
+    std::ofstream fileOut = std::ofstream(projectManager.GetProjectPath() / "scenes" / fileName);
+    fileOut << jsonFile.dump(4);
+    fileOut.close();
 }
 
 void Scene::Update(float dt) {

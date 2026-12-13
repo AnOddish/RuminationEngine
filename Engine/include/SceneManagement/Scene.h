@@ -16,11 +16,13 @@ namespace RUM{
 
     class Scene {
     public:
-        Scene();
+        Scene(const std::string& name);
 
         void AddSystem(std::unique_ptr<System> system){
             mSystems.push_back(std::move(system));
         }
+
+        void Save();
 
         void Update(float dt);
         void Render();
@@ -33,6 +35,8 @@ namespace RUM{
         RendererSystem renderer;
         std::vector<std::unique_ptr<System>> mSystems;
         float mFixedAccumulator = 0.f;
+        std::string mName;
+
         static constexpr float FixedDt = 1.f / 60.f;
 
         friend class Widget;

@@ -1,7 +1,7 @@
 #pragma once
 #include "LayerStack/Layer.h"
 #include "Core/Renderer.h"
-#include "SceneManagement/Scene.h"
+#include "SceneManagement/SceneManager.h"
 
 namespace RUM{
     class GameLayer : public Layer{
@@ -12,6 +12,6 @@ namespace RUM{
         void OnRender() override;
     
     private:
-        std::shared_ptr<Scene> mScenePtr;
+        std::shared_ptr<SceneManager> mSceneManagerPtr;
     };
 }

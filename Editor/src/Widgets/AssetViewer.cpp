@@ -4,7 +4,7 @@
 #include <Core/ServiceLocator.h>
 #include <Lua/LuaContext.h>
 #include <Lua/LuaSystem.h>
-#include <SceneManagement/Scene.h>
+#include <SceneManagement/SceneManager.h>
 
 #include <algorithm>
 
@@ -22,7 +22,7 @@ const char* FieldTypeName(RUM::LuaFieldType type) {
 
 void AssetViewer::OnImGuiRender() {
     auto& projectManager = RUM::ServiceLocator::Get<RUM::ProjectManager>();
-    auto& scene = RUM::ServiceLocator::Get<RUM::Scene>();
+    auto& scene = *RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
     auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
     auto& luaContext = RUM::ServiceLocator::Get<RUM::LuaContext>();
 
