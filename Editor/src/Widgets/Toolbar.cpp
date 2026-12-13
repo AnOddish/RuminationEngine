@@ -34,9 +34,10 @@ void Toolbar::OnImGuiRender() {
             if (ImGui::MenuItem("Save")){
                 auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
                 assetManager.SaveManifest();
+                RUM::ServiceLocator::Get<RUM::InputManager>().SaveManifest();
             }
-
             ImGui::EndMenu();
+
         }
         if (ImGui::BeginMenu("Scene Management")) {
             auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();

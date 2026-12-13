@@ -7,6 +7,7 @@
 #include "Core/ServiceLocator.h"
 #include "Core/Window.h"
 #include "Core/AssetManager.h"
+#include "Core/InputManager.h"
 
 #include "miniz.h"
 
@@ -29,6 +30,7 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     );
 
     ServiceLocator::Get<AssetManager>().LoadManifest();
+    ServiceLocator::Get<InputManager>().LoadManifest();
 }
 
 void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
@@ -45,8 +47,11 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     projectFile["name"] = name;
 
     std::ofstream projectFileOut(path / "GameProject.json");
-    projectFileOut << projectFile;
+    projectFileOut << projectFile.dump(4);
     projectFileOut.close();
+
+    std::ofstream keybindsFile(path / "Keybinds.json");
+    keybindsFile.close();
 
     ServiceLocator::Get<Window>().RenameWindow("Rumination Editor: " + name);
     mCurrentProjectPtr = std::make_unique<Project>(

@@ -18,7 +18,7 @@ private:
     char nameString[128] = "";
     char actionString[128] = "";
     std::filesystem::path newProjectPath;
-    char* lastButtonPressed = "\0";
+    char lastButtonPressed[128] = "";
     int selectedAction = -1;
 
     RUM::AssetID play;
