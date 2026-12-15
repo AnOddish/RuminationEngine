@@ -14,6 +14,7 @@
 #include "Core/ProjectManager.h"
 
 #include "SceneManagement/ECS/RegistrySerialise.h"
+#include "SceneManagement/ECS/RegistryDeserialise.h"
 
 using namespace RUM;
 
@@ -83,6 +84,49 @@ Scene::Scene(const std::string& name) : mName(name){
     mSystems.push_back(std::make_unique<PhysicsSystem>());
 }
 
+void Scene::Load(const std::filesystem::path& path) {
+    using json = nlohmann::json;
+
+    std::fstream fileIn = std::fstream{path};
+    json jsonFile = json::parse(fileIn);
+    fileIn.close();
+
+    mName = jsonFile["name"];
+
+    // load the entities
+    RegistryDeSerialise deserialiser(jsonFile["entities"]);
+    entt::snapshot_loader loader{mRegistry.mRegistry};
+
+    deserialiser.beginStorage("entities");
+    loader.get<entt::entity>(deserialiser);
+            
+    deserialiser.beginStorage("TagComponent");
+    loader.get<TagComponent>(deserialiser);
+
+    deserialiser.beginStorage("TransformComponent");
+    loader.get<TransformComponent>(deserialiser);
+
+    deserialiser.beginStorage("CameraComponent");
+    loader.get<CameraComponent>(deserialiser);
+
+    deserialiser.beginStorage("TextureComponent");
+    loader.get<TextureComponent>(deserialiser);
+
+    deserialiser.beginStorage("RigidbodyComponent");
+    loader.get<RigidbodyComponent>(deserialiser);
+
+    deserialiser.beginStorage("ColliderComponent");
+    loader.get<ColliderComponent>(deserialiser);
+
+    deserialiser.beginStorage("VelocityComponent");
+    loader.get<VelocityComponent>(deserialiser);
+
+    for (const auto& [name, schema] : mRegistry.mLuaComponents){
+        deserialiser.beginStorage(name);
+        loader.get<LuaComponentData>(deserialiser, schema.storageID);
+    }
+}
+
 void Scene::Save() {
     using json = nlohmann::json;
     auto& projectManager = ServiceLocator::Get<ProjectManager>();
@@ -101,18 +145,36 @@ void Scene::Save() {
     RegistrySerialiser serialiser{};
 
     entt::basic_snapshot snapshot(mRegistry.mRegistry);
-    snapshot.get<entt::entity>(serialiser)
-            .get<TagComponent>(serialiser)
-            .get<TransformComponent>(serialiser)
-            .get<CameraComponent>(serialiser)
-            .get<TextureComponent>(serialiser)
-            .get<RigidbodyComponent>(serialiser)
-            .get<ColliderComponent>(serialiser)
-            .get<VelocityComponent>(serialiser);
+    serialiser.beginStorage("entities");
+    snapshot.get<entt::entity>(serialiser);
+            
+    serialiser.beginStorage("TagComponent");
+    snapshot.get<TagComponent>(serialiser);
 
-    serialiser.Close();
+    serialiser.beginStorage("TransformComponent");
+    snapshot.get<TransformComponent>(serialiser);
+
+    serialiser.beginStorage("CameraComponent");
+    snapshot.get<CameraComponent>(serialiser);
+
+    serialiser.beginStorage("TextureComponent");
+    snapshot.get<TextureComponent>(serialiser);
+
+    serialiser.beginStorage("RigidbodyComponent");
+    snapshot.get<RigidbodyComponent>(serialiser);
+
+    serialiser.beginStorage("ColliderComponent");
+    snapshot.get<ColliderComponent>(serialiser);
+
+    serialiser.beginStorage("VelocityComponent");
+    snapshot.get<VelocityComponent>(serialiser);
+
+    for (const auto& [name, schema] : mRegistry.mLuaComponents){
+        serialiser.beginStorage(name);
+        snapshot.get<LuaComponentData>(serialiser, schema.storageID);
+    }
+
     jsonFile["entities"] = serialiser.GetRoot();
-    //snapshot.entities(serialiser).component<TagComponent, TransformComponent>(serialiser);
 
     std::string fileName = mName + ".json";
     std::ofstream fileOut = std::ofstream(projectManager.GetProjectPath() / "scenes" / fileName);

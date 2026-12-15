@@ -77,6 +77,7 @@ void ProjectManager::Export(std::filesystem::path path) {
     std::filesystem::copy(mCurrentProjectPtr->projectPath / "scenes", path / "scenes");
     std::filesystem::copy(mCurrentProjectPtr->projectPath / "scripts", path / "scripts");
     std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "GameProject.json", path / "GameProject.json");
+    std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "keybinds.json", path / "keybinjds.json");
 }
 
 // this is a mess since sdl uses asychronus filesystem opens

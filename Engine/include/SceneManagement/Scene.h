@@ -22,6 +22,7 @@ namespace RUM{
             mSystems.push_back(std::move(system));
         }
 
+        void Load(const std::filesystem::path& path);
         void Save();
 
         void Update(float dt);

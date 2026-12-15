@@ -4,6 +4,7 @@
 #include "Core/AssetManager.h"
 
 #include "Physics/PhysicsComponents.h"
+#include "Lua/LuaComponentData.h"
 
 namespace nlohmann {
     template<>
@@ -27,47 +28,66 @@ namespace nlohmann {
             handle.fileName = j.value("file", "");
         }
     };
+
+    template<>
+    struct adl_serializer<RUM::LuaFieldValue> {
+        static void to_json(json& j, const RUM::LuaFieldValue& v) {
+            std::visit([&j](const auto& value) { j = value; }, v);
+        }
+        static void from_json(const json& j, RUM::LuaFieldValue& v) {
+            if (j.is_boolean())             v = j.get<bool>();
+            else if (j.is_number_integer()) v = j.get<int>();
+            else if (j.is_number_float())   v = j.get<float>();
+            else if (j.is_array())          v = j.get<glm::vec2>();
+            else if (j.is_string())         v = j.get<std::string>();
+            else throw std::runtime_error("Unsupported Lua field value in JSON");
+        }
+    };
 }
 
 namespace RUM{
     class RegistrySerialiser{
     public:
         RegistrySerialiser() {
-            mRoot = nlohmann::json::array();
+            mRoot = nlohmann::json::object();
         }
 
-    void operator()(std::underlying_type_t<entt::entity> size) {
-        int a = 0;
-        if (!mCurrent.empty()){
-            mRoot.push_back(mCurrent);
+        void beginStorage(const std::string& name) {
+            mCurrent = &mRoot[name];
+            *mCurrent = {
+                {"counts",  nlohmann::json::array()},
+                {"entries", nlohmann::json::array()}
+            };
         }
-        mCurrent = nlohmann::json::array();
-        mCurrent.push_back(size);
-    } 
 
-    void operator()(entt::entity entity) {
-        mCurrent.push_back(static_cast<uint32_t>(entity));
-    }
+        void operator()(std::underlying_type_t<entt::entity> size) {
+            (*mCurrent)["counts"].push_back(size);
+        } 
 
-    template<typename Component>
-    void operator()(const Component& component){
-        nlohmann::json json = component;
-        mCurrent.push_back(json);
-    }
-    
-    void Close(){
-        if (!mCurrent.empty()) {
-            mRoot.push_back(mCurrent);
+        void operator()(entt::entity entity) {
+            (*mCurrent)["entries"].push_back({
+                {"entity", static_cast<std::underlying_type_t<entt::entity>>(entity)}
+            });
         }
-    }
 
-    nlohmann::json GetRoot() const {
-        return mRoot;
-    }
+        template<typename Component>
+        void operator()(const Component& component){
+            (*mCurrent)["entries"].back()["data"] = component;
+        }
+
+        template<typename T>
+        void SaveStorage(entt::snapshot& s, RegistrySerialiser& ser, const char* name) {
+            ser.beginStorage(name);
+            s.get<T>(ser);
+        }
+
+        const nlohmann::json& GetRoot() const {
+            return mRoot;
+        }
 
     private:
         nlohmann::json mRoot;
-        nlohmann::json mCurrent;
+        nlohmann::json* mCurrent = nullptr;
     };
 
     inline void to_json(nlohmann::json& j, const ColliderComponent& c) {
@@ -101,5 +121,16 @@ namespace RUM{
         } else {
             c.shape = BoxCollider{ s.value("size", glm::vec2{1.f, 1.f}) };
         }
+    }
+
+    inline void to_json(nlohmann::json& j, const LuaComponentData& d) {
+        j = nlohmann::json::object();
+        for (const auto& [name, value] : d.fields) j[name] = value;
+    }
+
+    inline void from_json(const nlohmann::json& j, LuaComponentData& d) {
+        d.fields.clear();
+        for (const auto& [name, value] : j.items())
+            d.fields[name] = value.get<LuaFieldValue>();
     }
 }

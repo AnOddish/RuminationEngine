@@ -1,6 +1,5 @@
 #pragma once
 
-
 namespace RUM{
     using LuaFieldValue = std::variant<bool, int, float, glm::vec2, std::string>;
 
