@@ -18,6 +18,7 @@ namespace RUM{
 
     struct LuaComponentSchema{
         std::string name;
+        std::filesystem::path path;
         entt::id_type storageID;
         std::vector<LuaFieldDefinition> fields;
     };

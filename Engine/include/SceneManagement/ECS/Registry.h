@@ -110,7 +110,12 @@ namespace RUM{
 
         entt::runtime_view GetRuntimeView(std::span<std::string> components);
 
-    entt::registry mRegistry; 
+
+        std::vector<std::filesystem::path>& GetLuaPaths(){
+            return mLuaComponentPaths;
+        }
+
+        entt::registry mRegistry; 
     private:
         void MarkPhysicsBodyDirty(entt::registry& registry, entt::entity entity);
         void MarkPhysicsTransformDirty(entt::registry& registry, entt::entity entity);
@@ -137,6 +142,7 @@ namespace RUM{
 
         std::unordered_map<entt::id_type, ComponentInfo> mComponents;
         std::unordered_map<std::string, LuaComponentSchema> mLuaComponents;
+        std::vector<std::filesystem::path> mLuaComponentPaths;
         friend class Entity;
         friend class Scene;
     };

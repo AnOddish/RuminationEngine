@@ -32,6 +32,10 @@ namespace RUM{
         std::vector<std::string> GetSystemNames();
         std::vector<SystemInfo> GetSystemInfo() const;
 
+        std::string GetName() const {
+            return mName;
+        }
+
     private:
         RendererSystem renderer;
         std::vector<std::unique_ptr<System>> mSystems;

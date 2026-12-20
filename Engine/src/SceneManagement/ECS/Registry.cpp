@@ -5,6 +5,8 @@
 #include "Physics/PhysicsComponents.h"
 
 #include "Core/Logger.h"
+#include "Core/ServiceLocator.h"
+#include "Core/ProjectManager.h"
 
 using namespace RUM;
 
@@ -91,8 +93,18 @@ bool Registry::RegisterLuaComponent(LuaComponentSchema schema, std::string& erro
         return false;
     }
 
+    std::filesystem::path absolutePath = std::filesystem::weakly_canonical(schema.path);
+    auto& projectManager = ServiceLocator::Get<ProjectManager>();
+    std::filesystem::path localPath = absolutePath;
+    if (projectManager.GetProjectPath() != std::filesystem::path{}) {
+        auto componentsRoot = std::filesystem::weakly_canonical(projectManager.GetProjectPath() / "components");
+        localPath = absolutePath.lexically_relative(componentsRoot);
+    }
+
     schema.storageID = id;
     mRegistry.storage<LuaComponentData>(id);
+    mLuaComponentPaths.push_back(localPath.string());
+    std::cout << localPath << std::endl;
     mLuaComponents.emplace(schema.name, std::move(schema));
     return true;
 }

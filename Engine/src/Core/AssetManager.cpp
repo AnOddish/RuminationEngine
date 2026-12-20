@@ -126,6 +126,8 @@ void AssetManager::LoadManifest() {
         mTexturePaths[file] = assetID;
         mTextures[assetID] = texture;
     }
+
+    file.close();
 }
 
 SDL_Texture* AssetManager::LoadTextureFromFile(const std::filesystem::path& absolutePath) {

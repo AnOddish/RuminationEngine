@@ -1,20 +1,20 @@
-#include "SceneManagement/Scene.h"  
+#include <entt/entt.hpp>
+#include <nlohmann/json.hpp>
+#include <fstream>
 
-#include "SceneManagement/ECS/Components.h"
-#include "SceneManagement/ECS/Entity.h"
+#include "Core/ProjectManager.h"
 #include "Core/ServiceLocator.h"
 
-#include <entt/entt.hpp>
+#include "SceneManagement/ECS/Components.h"
+#include "SceneManagement/Scene.h"  
+#include "SceneManagement/ECS/Entity.h"
+#include "SceneManagement/ECS/RegistrySerialise.h"
+#include "SceneManagement/ECS/RegistryDeserialise.h"
+
 #include "Physics/PhysicsComponents.h"
 #include "Physics/PhysicsSystem.h"
 
-#include <nlohmann/json.hpp>
-
-#include <fstream>
-#include "Core/ProjectManager.h"
-
-#include "SceneManagement/ECS/RegistrySerialise.h"
-#include "SceneManagement/ECS/RegistryDeserialise.h"
+#include "Lua/LuaContext.h"
 
 using namespace RUM;
 
@@ -93,6 +93,24 @@ void Scene::Load(const std::filesystem::path& path) {
 
     mName = jsonFile["name"];
 
+    auto& projectManager = ServiceLocator::Get<ProjectManager>();
+    auto& luaContext = ServiceLocator::Get<LuaContext>();
+    for (const auto& componentPath : jsonFile["components"]){
+        auto path = projectManager.GetProjectPath() / "components" / componentPath;
+        auto result = luaContext.LoadLuaComponent(path);
+        std::string error = "";
+        if (result.schema != std::nullopt){
+            mRegistry.RegisterLuaComponent(result.schema.value(), error);
+        }
+    }
+
+    for (const auto& system : jsonFile["systems"]) {
+        if (system.contains(".lua")){
+            std::filesystem::path path = projectManager.GetProjectPath() / "systems" / system;
+            std::cout << path << std::endl;
+        }
+    }
+
     // load the entities
     RegistryDeSerialise deserialiser(jsonFile["entities"]);
     entt::snapshot_loader loader{mRegistry.mRegistry};
@@ -136,11 +154,13 @@ void Scene::Save() {
 
     json systemArray = json::array();
     for (const auto& system : GetSystemNames()) {
-        std::cout << system << std::endl;
         systemArray.push_back(system);
     }
 
     jsonFile["systems"] = systemArray;
+    for (const auto& component : mRegistry.GetLuaPaths()){
+        jsonFile["components"].push_back(component);
+    }
 
     RegistrySerialiser serialiser{};
 

@@ -5,13 +5,17 @@
 namespace RUM{
     class SceneManager{
     public:
+        void SaveSceneManifest();
+        void LoadSceneManifest();
+        
         void CreateScene(const std::string& name);
-
         void LoadScene(const std::filesystem::path& path);
 
-        /// should probably change
         void SetActiveScene(const std::string& name){
-            mScene = mScenes[name].get();
+            auto it = mScenes.find(name);
+            if (it != mScenes.end()){
+                mScene = it->second.get();
+            }
         }
 
         Scene* GetCurrentScene() const {

@@ -36,7 +36,8 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
 void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     std::filesystem::create_directory(path / "assets");
     std::filesystem::create_directory(path / "scenes");
-    std::filesystem::create_directory(path / "scripts");
+    std::filesystem::create_directory(path / "systems");
+    std::filesystem::create_directories(path / "components");
     using json = nlohmann::json;
 
     json projectFile = json::parse(R"(
@@ -50,7 +51,7 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     projectFileOut << projectFile.dump(4);
     projectFileOut.close();
 
-    std::ofstream keybindsFile(path / "Keybinds.json");
+    std::ofstream keybindsFile(path / "keybinds.json");
     keybindsFile.close();
 
     ServiceLocator::Get<Window>().RenameWindow("Rumination Editor: " + name);
@@ -75,9 +76,10 @@ void ProjectManager::Export(std::filesystem::path path) {
 
     std::filesystem::copy(mCurrentProjectPtr->projectPath / "assets", path / "assets");
     std::filesystem::copy(mCurrentProjectPtr->projectPath / "scenes", path / "scenes");
-    std::filesystem::copy(mCurrentProjectPtr->projectPath / "scripts", path / "scripts");
+    std::filesystem::copy(mCurrentProjectPtr->projectPath / "systems", path / "systems");
+    std::filesystem::copy(mCurrentProjectPtr->projectPath / "components", path / "components");
     std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "GameProject.json", path / "GameProject.json");
-    std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "keybinds.json", path / "keybinjds.json");
+    std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "keybinds.json", path / "keybinds.json");
 }
 
 // this is a mess since sdl uses asychronus filesystem opens

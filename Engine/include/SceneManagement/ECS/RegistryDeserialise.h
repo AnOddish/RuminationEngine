@@ -3,6 +3,8 @@
 #include <nlohmann/json.hpp>
 
 namespace RUM{
+    using entity_int = std::underlying_type_t<entt::entity>;
+
     class RegistryDeSerialise{
     public:
         RegistryDeSerialise(const nlohmann::json& object){

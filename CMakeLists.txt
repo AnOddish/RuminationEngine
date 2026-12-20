@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
+project(RuminationEngine)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -42,7 +43,7 @@ FetchContent_Declare(
 FetchContent_Declare(
     miniz
     GIT_REPOSITORY "https://github.com/richgel999/miniz.git"
-    GIT_TAGE 3.1.2
+    GIT_TAG 3.1.2
 )
 FetchContent_MakeAvailable(SDL3 json Entt glm sol2 LuaStatic box2d miniz)
 

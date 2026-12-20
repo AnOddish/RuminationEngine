@@ -172,6 +172,8 @@ LuaSchemaLoadResult LuaContext::LoadLuaComponent(std::filesystem::path path) {
         schema.fields.push_back(std::move(field));
     }
 
+	schema.path = path;
+
     return {std::move(schema), {}};
 }
 
