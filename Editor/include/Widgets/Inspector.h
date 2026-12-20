@@ -1,17 +1,16 @@
 #pragma once  
 
 #include "Widgets/Widget.h"
-#include <SceneManagement/Scene.h>
 #include <Core/AssetManager.h>
+#include <SceneManagement/ECS/Entity.h>
 #include <Lua/LuaComponentData.h>
 
 class Inspector : public Widget {
 public:
-    Inspector(RUM::Scene& scene, RUM::Entity* currentEntity);
+    Inspector(RUM::Entity* currentEntity);
 
     void OnImGuiRender() override;
 private:
-    RUM::Scene& scene;
     RUM::Entity* selectedEntity;
     char renameBuffer[128] = "";
 

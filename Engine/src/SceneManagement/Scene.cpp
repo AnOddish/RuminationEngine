@@ -105,9 +105,11 @@ void Scene::Load(const std::filesystem::path& path) {
     }
 
     for (const auto& system : jsonFile["systems"]) {
-        if (system.contains(".lua")){
-            std::filesystem::path path = projectManager.GetProjectPath() / "systems" / system;
+        if (system.get<std::string>().ends_with(".lua")){
+            std::filesystem::path path = projectManager.GetProjectPath() / "systems" / system.get<std::string>();
             std::cout << path << std::endl;
+            auto result = luaContext.LoadLuaSystem(path);
+            mSystems.push_back(std::move(result.system));
         }
     }
 
@@ -143,6 +145,8 @@ void Scene::Load(const std::filesystem::path& path) {
         deserialiser.beginStorage(name);
         loader.get<LuaComponentData>(deserialiser, schema.storageID);
     }
+
+    auto& reg = mRegistry.mRegistry;
 }
 
 void Scene::Save() {

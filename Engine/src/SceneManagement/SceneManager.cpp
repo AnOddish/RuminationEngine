@@ -27,6 +27,10 @@ void SceneManager::LoadSceneManifest(){
     auto& projectManager = ServiceLocator::Get<ProjectManager>();
 
     std::ifstream fileIn{projectManager.GetProjectPath() / "scenes/manifest.json"};
+    if (!fileIn){
+        fileIn.close();
+        return;
+    }
     json manifest = json::parse(fileIn); 
     fileIn.close();
 

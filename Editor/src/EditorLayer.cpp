@@ -17,12 +17,10 @@ EditorLayer::EditorLayer() : selectedEntity(entt::null, nullptr){
 }
 
 void EditorLayer::OnAttach() {
-    auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
-
     mWidgets.push_back(std::make_unique<Viewport>());  
     mWidgets.push_back(std::make_unique<Toolbar>());
-    mWidgets.push_back(std::make_unique<Hierarchy>(*scene, &selectedEntity));
-    mWidgets.push_back(std::make_unique<Inspector>(*scene, &selectedEntity));
+    mWidgets.push_back(std::make_unique<Hierarchy>(&selectedEntity));
+    mWidgets.push_back(std::make_unique<Inspector>(&selectedEntity));
     mWidgets.push_back(std::make_unique<AssetViewer>());
     mWidgets.push_back(std::make_unique<SystemsWidget>());
 

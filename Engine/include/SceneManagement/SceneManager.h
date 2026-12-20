@@ -22,6 +22,11 @@ namespace RUM{
             return mScene;
         }
 
+        void Clear() {
+            mScenes.clear();
+            mScene = nullptr;
+        }
+
     private:
         std::unordered_map<std::string, std::unique_ptr<Scene>> mScenes;
 

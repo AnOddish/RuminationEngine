@@ -104,7 +104,6 @@ bool Registry::RegisterLuaComponent(LuaComponentSchema schema, std::string& erro
     schema.storageID = id;
     mRegistry.storage<LuaComponentData>(id);
     mLuaComponentPaths.push_back(localPath.string());
-    std::cout << localPath << std::endl;
     mLuaComponents.emplace(schema.name, std::move(schema));
     return true;
 }

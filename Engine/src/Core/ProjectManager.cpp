@@ -8,6 +8,7 @@
 #include "Core/Window.h"
 #include "Core/AssetManager.h"
 #include "Core/InputManager.h"
+#include "SceneManagement/SceneManager.h"
 
 #include "miniz.h"
 
@@ -23,6 +24,7 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     fileIn.close();
     
     std::string name = projectFile["name"];
+    std::string defaultScene = projectFile["default scene"];
     ServiceLocator::Get<Window>().RenameWindow(name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
@@ -31,6 +33,9 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
 
     ServiceLocator::Get<AssetManager>().LoadManifest();
     ServiceLocator::Get<InputManager>().LoadManifest();
+    ServiceLocator::Get<SceneManager>().Clear();
+    ServiceLocator::Get<SceneManager>().LoadSceneManifest();
+    ServiceLocator::Get<SceneManager>().SetActiveScene(defaultScene);
 }
 
 void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
@@ -46,6 +51,7 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
         }
     )");
     projectFile["name"] = name;
+    projectFile["default scene"] = "Default Scene";
 
     std::ofstream projectFileOut(path / "GameProject.json");
     projectFileOut << projectFile.dump(4);

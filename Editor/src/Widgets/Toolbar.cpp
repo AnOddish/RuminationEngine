@@ -35,6 +35,7 @@ void Toolbar::OnImGuiRender() {
                 auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
                 assetManager.SaveManifest();
                 RUM::ServiceLocator::Get<RUM::InputManager>().SaveManifest();
+                RUM::ServiceLocator::Get<RUM::SceneManager>().SaveSceneManifest();
             }
             ImGui::EndMenu();
 
@@ -151,7 +152,7 @@ void Toolbar::OpenActionManager() {
 
             for (auto bind : binds) {
                 const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(bind));
-                ImGui::BulletText(name);
+                ImGui::BulletText("%s", name);
                 ImGui::SameLine();
                 std::string buttonName = "X##" + std::string(name);
                 if (ImGui::SmallButton(buttonName.c_str())) {

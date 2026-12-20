@@ -4,6 +4,7 @@ namespace RUM{
     struct Project{
         std::string name;
         std::filesystem::path projectPath;
+        std::string defaultScene;
     };
 
     class ProjectManager {

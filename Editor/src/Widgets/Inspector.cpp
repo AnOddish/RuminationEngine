@@ -2,8 +2,10 @@
 
 
 #include <SceneManagement/ECS/Components.h>
-#include <Physics/PhysicsComponents.h>
 #include <SceneManagement/ECS/Entity.h>
+#include <SceneManagement/SceneManager.h>
+
+#include <Physics/PhysicsComponents.h>
 
 #include <Core/ServiceLocator.h>
 
@@ -18,10 +20,11 @@ float GetPropertyLabelColumnWidth() {
     return std::max(1.0f, availableWidth * 0.42f);
 }
 
-Inspector::Inspector(RUM::Scene& scene, RUM::Entity* currentEntity) : scene(scene), selectedEntity(currentEntity) {}
+Inspector::Inspector(RUM::Entity* currentEntity) : selectedEntity(currentEntity) {}
 
 void Inspector::OnImGuiRender() {
-    
+    auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
+
     ImGui::Begin("Inspector");
     if (!selectedEntity->IsValid()){
         ImGui::TextDisabled("No Entity Selected");
@@ -35,7 +38,7 @@ void Inspector::OnImGuiRender() {
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete")){
-        scene.mRegistry.Destroy(*selectedEntity);
+        scene->mRegistry.Destroy(*selectedEntity);
     }
     DrawAllComponents();
     ImGui::Separator();
@@ -46,7 +49,7 @@ void Inspector::OnImGuiRender() {
     if (ImGui::BeginPopup("RenameEntity")) {
         ImGui::InputTextWithHint("##EntityRename", "new Name", renameBuffer, sizeof(renameBuffer));
         if (ImGui::IsItemDeactivatedAfterEdit()) {
-            scene.mRegistry.Patch<RUM::TagComponent>(selectedEntity->GetHandle(), [&](auto& tag) {
+            scene->mRegistry.Patch<RUM::TagComponent>(selectedEntity->GetHandle(), [&](auto& tag) {
                 tag.tag = std::string(renameBuffer);
             });
             renameBuffer[0] = '\0';
@@ -56,7 +59,7 @@ void Inspector::OnImGuiRender() {
     }
 
     if (ImGui::BeginPopup("AddComponent")){
-        const auto& components = scene.mRegistry.GetRegisteredComponents();
+        const auto& components = scene->mRegistry.GetRegisteredComponents();
         ImGui::SeparatorText("Native Components");
         for (const auto& [id, info] : components) {
             if (info.has(*selectedEntity)){
@@ -67,7 +70,7 @@ void Inspector::OnImGuiRender() {
             }
         }
         ImGui::SeparatorText("Lua Components");
-        const auto& luaComponents = scene.mRegistry.GetLuaComponents();
+        const auto& luaComponents = scene->mRegistry.GetLuaComponents();
         for (const auto& [name, schema] : luaComponents) {
             if (selectedEntity->GetLuaComponentData(name) != nullptr){
                 continue;
@@ -83,7 +86,9 @@ void Inspector::OnImGuiRender() {
 }
 
 void Inspector::DrawAllComponents() {
-    for (auto& [id, info] : scene.mRegistry.GetRegisteredComponents()) {
+    auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
+
+    for (auto& [id, info] : scene->mRegistry.GetRegisteredComponents()) {
         if (!info.has(*selectedEntity)) {
             continue;
         }
@@ -124,19 +129,19 @@ void Inspector::DrawAllComponents() {
 
                 auto type = component.type();
                 if (changed && type == entt::resolve<RUM::TransformComponent>()) {
-                    scene.mRegistry.Patch<RUM::TransformComponent>(entity, [](auto&){}); 
+                    scene->mRegistry.Patch<RUM::TransformComponent>(entity, [](auto&){}); 
                 }else if (changed && type == entt::resolve<RUM::RigidbodyComponent>()) {
-                    scene.mRegistry.Patch<RUM::RigidbodyComponent>(entity, [](auto&){}); 
+                    scene->mRegistry.Patch<RUM::RigidbodyComponent>(entity, [](auto&){}); 
                 }else if (changed && type == entt::resolve<RUM::ColliderComponent>()) {
-                    scene.mRegistry.Patch<RUM::ColliderComponent>(entity, [](auto&){}); 
+                    scene->mRegistry.Patch<RUM::ColliderComponent>(entity, [](auto&){}); 
                 }else if (changed && type == entt::resolve<RUM::VelocityComponent>()) {
-                    scene.mRegistry.Patch < RUM::VelocityComponent>(entity, [](auto&) {});
+                    scene->mRegistry.Patch < RUM::VelocityComponent>(entity, [](auto&) {});
                 }
                 ImGui::PopID();
             }
     }
 
-    for (auto& [name, schema] : scene.mRegistry.GetLuaComponents()) {
+    for (auto& [name, schema] : scene->mRegistry.GetLuaComponents()) {
         auto* data = selectedEntity->GetLuaComponentData(name);
         if (!data) {
             continue;
@@ -162,7 +167,7 @@ void Inspector::DrawAllComponents() {
         ImGui::PopID();
 
         if (remove) {
-            scene.mRegistry.RemoveLuaComponent(*selectedEntity, name);
+            scene->mRegistry.RemoveLuaComponent(*selectedEntity, name);
             continue;
         }
 
