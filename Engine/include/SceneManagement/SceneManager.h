@@ -18,7 +18,7 @@ namespace RUM{
             }
         }
 
-        Scene* GetCurrentScene() const {
+        Scene* GetCurrentScene() {
             return mScene;
         }
 

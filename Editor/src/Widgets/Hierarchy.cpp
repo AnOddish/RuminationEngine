@@ -15,6 +15,7 @@ void Hierarchy::OnImGuiRender() {
     auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
 
     // add any new entities
+    entities.clear();
     auto entityview = scene->mRegistry.GetView<RUM::TagComponent>();
     for (auto& entity : entityview){
         auto it = std::find_if(entities.begin(), entities.end(), [entity](const RUM::Entity& e) {

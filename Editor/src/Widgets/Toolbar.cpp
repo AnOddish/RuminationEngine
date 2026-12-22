@@ -16,6 +16,8 @@ Toolbar::Toolbar(){
 void Toolbar::OnImGuiRender() {
     bool newProjectMenu = false;
     bool openInputManager = false;
+    bool newScene = false;
+    bool openScene = false;
     if (ImGui::BeginMainMenuBar()){
         if (ImGui::BeginMenu("File")) {
             if(ImGui::MenuItem("New")) {
@@ -42,6 +44,12 @@ void Toolbar::OnImGuiRender() {
         }
         if (ImGui::BeginMenu("Scene Management")) {
             auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
+            if (ImGui::MenuItem("New")) {
+                newScene = true;
+            }
+            if (ImGui::MenuItem("Open")) {
+                openScene = true;
+            }
             if (ImGui::MenuItem("Save")){
                 scene->Save();
             }
@@ -73,8 +81,16 @@ void Toolbar::OnImGuiRender() {
     if (openInputManager) {
         ImGui::OpenPopup("Input Manager");
     }
+    if (newScene) {
+        ImGui::OpenPopup("New Scene");
+    }
+
+    if (openScene) {
+        ImGui::OpenPopup("Open Scene");
+    }
     NewPopup();
     OpenActionManager();
+    SceneManagement();
 }
 
 void Toolbar::NewPopup() {
@@ -86,7 +102,6 @@ void Toolbar::NewPopup() {
         ImGui::InputTextWithHint("##", "Enter Project Name", nameString, sizeof(nameString));
         if (ImGui::Button("Select project location")){
             newProjectPath = projectManager.FolderOpenDialogue();
-            // open dialog
         }
 
         ImGui::Separator();
@@ -197,6 +212,30 @@ void Toolbar::OpenActionManager() {
             }
             ImGui::EndPopup();
         }
+        ImGui::EndPopup();
+    }
+}
+
+void Toolbar::SceneManagement(){
+    auto& sceneManager = RUM::ServiceLocator::Get<RUM::SceneManager>();
+    if (ImGui::BeginPopupModal("New Scene")){
+        ImGui::SeparatorText("Scene Name Name");
+        ImGui::InputTextWithHint("##SceneCreate", "Scene name goes here!", sceneString, sizeof(sceneString));
+        if(ImGui::Button("Create")) {
+            sceneManager.GetCurrentScene()->Save();
+            sceneManager.CreateScene(std::string{sceneString});
+            sceneManager.SetActiveScene(std::string{sceneString});
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Cancel")) {
+            sceneString[0] = '\0';
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+
+    if (ImGui::BeginPopupModal("Open Scene")){
         ImGui::EndPopup();
     }
 }

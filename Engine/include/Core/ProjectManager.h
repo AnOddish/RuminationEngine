@@ -10,6 +10,14 @@ namespace RUM{
     class ProjectManager {
     public:;
 
+        const std::string GetProjectName() const {
+            if (!mCurrentProjectPtr) {
+                return "";
+            }
+
+            return mCurrentProjectPtr->name;
+        }
+
         void OpenProject(std::filesystem::path projectPath);
         void NewProject(std::filesystem::path path, std::string name);
         void Export(std::filesystem::path path);

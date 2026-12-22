@@ -25,12 +25,13 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     
     std::string name = projectFile["name"];
     std::string defaultScene = projectFile["default scene"];
-    ServiceLocator::Get<Window>().RenameWindow(name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
         projectPath
     );
-
+    name = "Rumination Engine: " + name + ", " + defaultScene;
+    ServiceLocator::Get<Window>().RenameWindow(name);
+    
     ServiceLocator::Get<AssetManager>().LoadManifest();
     ServiceLocator::Get<InputManager>().LoadManifest();
     ServiceLocator::Get<SceneManager>().Clear();
@@ -75,6 +76,8 @@ void ProjectManager::Export(std::filesystem::path path) {
 
     auto exePath = (path / "GameRuntime.exe").string();
     mz_zip_reader_extract_file_to_file(&runtimeZip, "GameRuntime.exe", exePath.c_str(), 0);
+    auto exeNewName = path / (mCurrentProjectPtr->name + ".exe");
+    std::filesystem::rename(exePath, exeNewName);
     auto sdlPath = (path / "SDL3.dll").string();
     mz_zip_reader_extract_file_to_file(&runtimeZip, "SDL3.dll", sdlPath.c_str(), 0);
     

@@ -38,4 +38,5 @@ Window::~Window() {
 
 void Window::RenameWindow(std::string newName) {
     SDL_SetWindowTitle(mWindowPtr, newName.c_str());
+    std::cout << newName << std::endl;
 }

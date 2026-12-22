@@ -14,8 +14,10 @@ public:
 private:
     void NewPopup();
     void OpenActionManager();
+    void SceneManagement();
 
     char nameString[128] = "";
+    char sceneString[128] = "";
     char actionString[128] = "";
     std::filesystem::path newProjectPath;
     char lastButtonPressed[128] = "";

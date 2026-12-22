@@ -26,7 +26,7 @@ void Inspector::OnImGuiRender() {
     auto* scene = RUM::ServiceLocator::Get<RUM::SceneManager>().GetCurrentScene();
 
     ImGui::Begin("Inspector");
-    if (!selectedEntity->IsValid()){
+    if (!scene->mRegistry.mRegistry.valid(selectedEntity->GetHandle())){
         ImGui::TextDisabled("No Entity Selected");
         ImGui::End();
         return;
