@@ -27,7 +27,8 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
     std::string defaultScene = projectFile["default scene"];
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
-        projectPath
+        projectPath,
+        defaultScene
     );
     name = "Rumination Engine: " + name;
     ServiceLocator::Get<Window>().RenameWindow(name);
@@ -60,7 +61,8 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     ServiceLocator::Get<Window>().RenameWindow("Rumination Editor: " + name);
     mCurrentProjectPtr = std::make_unique<Project>(
         name,
-        path
+        path,
+        "Default Scene"
     );
 }
 

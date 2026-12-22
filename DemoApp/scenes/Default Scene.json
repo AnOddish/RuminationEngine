@@ -1,0 +1,248 @@
+{
+    "components": [
+        "Speed.lua"
+    ],
+    "entities": {
+        "CameraComponent": {
+            "counts": [
+                1
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "mainCamera": true,
+                        "zoom": 0.5
+                    },
+                    "entity": 0
+                }
+            ]
+        },
+        "ColliderComponent": {
+            "counts": [
+                2
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "density": 1.0,
+                        "friction": 0.30000001192092896,
+                        "isSensor": false,
+                        "restitution": 0.0,
+                        "shape": {
+                            "size": [
+                                1000.0,
+                                2.0
+                            ],
+                            "type": "box"
+                        }
+                    },
+                    "entity": 2
+                },
+                {
+                    "data": {
+                        "density": 1.0,
+                        "friction": 0.30000001192092896,
+                        "isSensor": false,
+                        "restitution": 0.0,
+                        "shape": {
+                            "size": [
+                                5.0,
+                                10.0
+                            ],
+                            "type": "box"
+                        }
+                    },
+                    "entity": 1
+                }
+            ]
+        },
+        "RigidbodyComponent": {
+            "counts": [
+                2
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "angularDamping": 0.0,
+                        "bullet": false,
+                        "fixedRotation": true,
+                        "gravityScale": 1.0,
+                        "linearDamping": 0.0,
+                        "type": "static"
+                    },
+                    "entity": 2
+                },
+                {
+                    "data": {
+                        "angularDamping": 0.0,
+                        "bullet": false,
+                        "fixedRotation": true,
+                        "gravityScale": 1.0,
+                        "linearDamping": 0.0,
+                        "type": "dynamic"
+                    },
+                    "entity": 1
+                }
+            ]
+        },
+        "Speed": {
+            "counts": [
+                2
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "speed": 120.0
+                    },
+                    "entity": 0
+                },
+                {
+                    "data": {
+                        "speed": 120.0
+                    },
+                    "entity": 1
+                }
+            ]
+        },
+        "TagComponent": {
+            "counts": [
+                3
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "tag": "Camera"
+                    },
+                    "entity": 0
+                },
+                {
+                    "data": {
+                        "tag": "Celeste"
+                    },
+                    "entity": 1
+                },
+                {
+                    "data": {
+                        "tag": "Floor"
+                    },
+                    "entity": 2
+                }
+            ]
+        },
+        "TextureComponent": {
+            "counts": [
+                2
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "layer": 0,
+                        "texture": {
+                            "file": "AttackCelesteFullRes.png",
+                            "id": 13826952236398516918
+                        }
+                    },
+                    "entity": 1
+                },
+                {
+                    "data": {
+                        "layer": 0,
+                        "texture": {
+                            "file": "floor.png",
+                            "id": 1392094149194810958
+                        }
+                    },
+                    "entity": 2
+                }
+            ]
+        },
+        "TransformComponent": {
+            "counts": [
+                3
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "position": [
+                            -773.3867797851563,
+                            -195.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            1.0
+                        ]
+                    },
+                    "entity": 0
+                },
+                {
+                    "data": {
+                        "position": [
+                            0.0,
+                            594.0033569335938
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            0.25,
+                            0.25
+                        ]
+                    },
+                    "entity": 1
+                },
+                {
+                    "data": {
+                        "position": [
+                            0.0,
+                            750.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            1.0,
+                            0.009999999776482582
+                        ]
+                    },
+                    "entity": 2
+                }
+            ]
+        },
+        "VelocityComponent": {
+            "counts": [
+                1
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "angularVelocity": 0.0,
+                        "linearVelocity": [
+                            0.0,
+                            0.0
+                        ]
+                    },
+                    "entity": 1
+                }
+            ]
+        },
+        "entities": {
+            "counts": [
+                3,
+                3
+            ],
+            "entries": [
+                {
+                    "entity": 0
+                },
+                {
+                    "entity": 1
+                },
+                {
+                    "entity": 2
+                }
+            ]
+        }
+    },
+    "name": "Default Scene",
+    "systems": [
+        "Physics System",
+        "CameraController.lua"
+    ]
+}

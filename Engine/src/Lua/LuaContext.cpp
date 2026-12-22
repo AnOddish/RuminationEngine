@@ -5,6 +5,7 @@
 #include "Core/Logger.h"
 #include "SceneManagement/ECS/Components.h"
 #include "SceneManagement/ECS/Entity.h"
+#include "SceneManagement/SceneManager.h"
 
 #include "Core/InputManager.h"
 #include "Core/ServiceLocator.h"
@@ -192,6 +193,19 @@ void LuaContext::InitCore() {
 		}
 
 		Logger::Log(Logger::LUA, "{}", result.get<std::string>());
+	});
+
+	core.set_function("LoadScene", [&](sol::this_state luaState, sol::object value) {
+		sol::state_view currState = {luaState};
+		sol::protected_function toString = currState["tostring"];
+		sol::protected_function_result result = toString(value);
+
+		if (!result.valid()){
+			sol::error error = result;
+			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+		}
+
+		ServiceLocator::Get<SceneManager>().SetActiveScene(result.get<std::string>());
 	});
 }
 

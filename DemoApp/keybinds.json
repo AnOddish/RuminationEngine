@@ -1,0 +1,18 @@
+[
+    {
+        "keybinds": [
+            4,
+            13,
+            80
+        ],
+        "name": "Left"
+    },
+    {
+        "keybinds": [
+            7,
+            15,
+            79
+        ],
+        "name": "Right"
+    }
+]
