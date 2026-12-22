@@ -14,22 +14,34 @@ namespace RUM{
         void SetActiveScene(const std::string& name){
             auto it = mScenes.find(name);
             if (it != mScenes.end()){
-                mScene = it->second.get();
+                mScene = it;
             }
         }
 
+        std::vector<std::string> GetSceneNames(){
+            std::vector<std::string> names;
+            for (const auto& name : mScenes){
+                names.push_back(name.first);
+            }
+            return names;
+        }
+
         Scene* GetCurrentScene() {
-            return mScene;
+            return mScene->second.get();
+        }
+
+        const std::string& GetSceneName() const {
+            return mScene->first;
         }
 
         void Clear() {
             mScenes.clear();
-            mScene = nullptr;
+            mScene = mScenes.end();
         }
 
     private:
         std::unordered_map<std::string, std::unique_ptr<Scene>> mScenes;
 
-        Scene* mScene = nullptr;
+        std::unordered_map<std::string, std::unique_ptr<Scene>>::iterator mScene;
     };
 }

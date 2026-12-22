@@ -21,6 +21,9 @@ namespace RUM{
         void OpenProject(std::filesystem::path projectPath);
         void NewProject(std::filesystem::path path, std::string name);
         void Export(std::filesystem::path path);
+        void Save();
+
+        void SetDefaultScene(const std::string& newDefualt);
 
         std::filesystem::path FolderOpenDialogue();
         std::filesystem::path FileOpenDialogue();

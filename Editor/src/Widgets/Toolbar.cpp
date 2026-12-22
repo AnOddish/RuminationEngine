@@ -34,10 +34,10 @@ void Toolbar::OnImGuiRender() {
                 projectManager.Export(exportLocation);
             }
             if (ImGui::MenuItem("Save")){
-                auto& assetManager = RUM::ServiceLocator::Get<RUM::AssetManager>();
-                assetManager.SaveManifest();
+                RUM::ServiceLocator::Get<RUM::AssetManager>().SaveManifest();
                 RUM::ServiceLocator::Get<RUM::InputManager>().SaveManifest();
                 RUM::ServiceLocator::Get<RUM::SceneManager>().SaveSceneManifest();
+                RUM::ServiceLocator::Get<RUM::ProjectManager>().Save();
             }
             ImGui::EndMenu();
 
@@ -52,6 +52,10 @@ void Toolbar::OnImGuiRender() {
             }
             if (ImGui::MenuItem("Save")){
                 scene->Save();
+            }
+            if (ImGui::MenuItem("Set Current as Default")){
+                auto& sceneName = RUM::ServiceLocator::Get<RUM::SceneManager>().GetSceneName();
+                RUM::ServiceLocator::Get<RUM::ProjectManager>().SetDefaultScene(sceneName);
             }
 
             ImGui::EndMenu();
@@ -236,6 +240,19 @@ void Toolbar::SceneManagement(){
     }
 
     if (ImGui::BeginPopupModal("Open Scene")){
+        auto scenes = sceneManager.GetSceneNames();
+        ImGui::SeparatorText("Select a scene");
+
+        for (const auto& name : scenes) {
+            if (ImGui::Selectable(name.c_str())){
+                sceneManager.GetCurrentScene()->Save();
+                sceneManager.SetActiveScene(name);
+            }
+        }
+
+        if (ImGui::Button("Cancel")){
+            ImGui::CloseCurrentPopup();
+        }
         ImGui::EndPopup();
     }
 }

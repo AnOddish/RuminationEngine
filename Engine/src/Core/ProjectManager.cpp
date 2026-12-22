@@ -29,7 +29,7 @@ void ProjectManager::OpenProject(std::filesystem::path projectPath) {
         name,
         projectPath
     );
-    name = "Rumination Engine: " + name + ", " + defaultScene;
+    name = "Rumination Engine: " + name;
     ServiceLocator::Get<Window>().RenameWindow(name);
     
     ServiceLocator::Get<AssetManager>().LoadManifest();
@@ -46,11 +46,7 @@ void ProjectManager::NewProject(std::filesystem::path path, std::string name) {
     std::filesystem::create_directories(path / "components");
     using json = nlohmann::json;
 
-    json projectFile = json::parse(R"(
-        {
-            "name": "hello"
-        }
-    )");
+    json projectFile = json::object();
     projectFile["name"] = name;
     projectFile["default scene"] = "Default Scene";
 
@@ -89,6 +85,22 @@ void ProjectManager::Export(std::filesystem::path path) {
     std::filesystem::copy(mCurrentProjectPtr->projectPath / "components", path / "components");
     std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "GameProject.json", path / "GameProject.json");
     std::filesystem::copy_file(mCurrentProjectPtr->projectPath / "keybinds.json", path / "keybinds.json");
+}
+
+void ProjectManager::Save(){
+    using json = nlohmann::json;
+
+    json project = json::object();
+    project["name"] = mCurrentProjectPtr->name;
+    project["default scene"] = mCurrentProjectPtr->defaultScene;
+
+    std::ofstream fileout{mCurrentProjectPtr->projectPath / "GameProject.json"};
+    fileout << project.dump(4);
+    fileout.close();
+}
+
+void ProjectManager::SetDefaultScene(const std::string& newDefault) {
+    mCurrentProjectPtr->defaultScene = newDefault;
 }
 
 // this is a mess since sdl uses asychronus filesystem opens
