@@ -145,8 +145,6 @@ void Scene::Load(const std::filesystem::path& path) {
         deserialiser.beginStorage(name);
         loader.get<LuaComponentData>(deserialiser, schema.storageID);
     }
-
-    auto& reg = mRegistry.mRegistry;
 }
 
 void Scene::Save() {

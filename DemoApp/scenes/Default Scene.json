@@ -1,6 +1,8 @@
 {
     "components": [
-        "Speed.lua"
+        "Speed.lua",
+        "Jumping.lua",
+        "Win.lua"
     ],
     "entities": {
         "CameraComponent": {
@@ -30,8 +32,8 @@
                         "restitution": 0.0,
                         "shape": {
                             "size": [
-                                1000.0,
-                                2.0
+                                100000.0,
+                                293.0
                             ],
                             "type": "box"
                         }
@@ -47,10 +49,23 @@
                         "shape": {
                             "size": [
                                 5.0,
-                                10.0
+                                20.0
                             ],
                             "type": "box"
                         }
+                    },
+                    "entity": 1
+                }
+            ]
+        },
+        "Jumping Component": {
+            "counts": [
+                1
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "jump speed": 30000.0
                     },
                     "entity": 1
                 }
@@ -92,13 +107,13 @@
             "entries": [
                 {
                     "data": {
-                        "speed": 120.0
+                        "speed": -20.0
                     },
                     "entity": 0
                 },
                 {
                     "data": {
-                        "speed": 120.0
+                        "speed": 300.0
                     },
                     "entity": 1
                 }
@@ -106,7 +121,7 @@
         },
         "TagComponent": {
             "counts": [
-                3
+                4
             ],
             "entries": [
                 {
@@ -126,17 +141,23 @@
                         "tag": "Floor"
                     },
                     "entity": 2
+                },
+                {
+                    "data": {
+                        "tag": "Win"
+                    },
+                    "entity": 3
                 }
             ]
         },
         "TextureComponent": {
             "counts": [
-                2
+                3
             ],
             "entries": [
                 {
                     "data": {
-                        "layer": 0,
+                        "layer": 1,
                         "texture": {
                             "file": "AttackCelesteFullRes.png",
                             "id": 13826952236398516918
@@ -153,18 +174,28 @@
                         }
                     },
                     "entity": 2
+                },
+                {
+                    "data": {
+                        "layer": 0,
+                        "texture": {
+                            "file": "PtoWin.png",
+                            "id": 7291436292290801300
+                        }
+                    },
+                    "entity": 3
                 }
             ]
         },
         "TransformComponent": {
             "counts": [
-                3
+                4
             ],
             "entries": [
                 {
                     "data": {
                         "position": [
-                            -773.3867797851563,
+                            367.2730407714844,
                             -195.0
                         ],
                         "rotation": 0.0,
@@ -178,8 +209,8 @@
                 {
                     "data": {
                         "position": [
-                            0.0,
-                            594.0033569335938
+                            1306.353515625,
+                            593.5033569335938
                         ],
                         "rotation": 0.0,
                         "scale": [
@@ -202,6 +233,20 @@
                         ]
                     },
                     "entity": 2
+                },
+                {
+                    "data": {
+                        "position": [
+                            1295.0,
+                            0.0
+                        ],
+                        "rotation": 0.0,
+                        "scale": [
+                            5.0,
+                            5.0
+                        ]
+                    },
+                    "entity": 3
                 }
             ]
         },
@@ -215,17 +260,30 @@
                         "angularVelocity": 0.0,
                         "linearVelocity": [
                             0.0,
-                            0.0
+                            4.0745362639427185e-08
                         ]
                     },
                     "entity": 1
                 }
             ]
         },
+        "Win Component": {
+            "counts": [
+                1
+            ],
+            "entries": [
+                {
+                    "data": {
+                        "win": false
+                    },
+                    "entity": 3
+                }
+            ]
+        },
         "entities": {
             "counts": [
-                3,
-                3
+                4,
+                4
             ],
             "entries": [
                 {
@@ -236,6 +294,9 @@
                 },
                 {
                     "entity": 2
+                },
+                {
+                    "entity": 3
                 }
             ]
         }
@@ -243,6 +304,8 @@
     "name": "Default Scene",
     "systems": [
         "Physics System",
-        "CameraController.lua"
+        "CameraController.lua",
+        "MovementController.lua",
+        "WinSystem.lua"
     ]
 }

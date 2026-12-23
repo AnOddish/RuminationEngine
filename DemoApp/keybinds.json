@@ -1,6 +1,14 @@
 [
     {
         "keybinds": [
+            26,
+            44,
+            82
+        ],
+        "name": "Jump"
+    },
+    {
+        "keybinds": [
             4,
             13,
             80
@@ -14,5 +22,11 @@
             79
         ],
         "name": "Right"
+    },
+    {
+        "keybinds": [
+            19
+        ],
+        "name": "Win"
     }
 ]

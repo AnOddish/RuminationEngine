@@ -182,30 +182,29 @@ void LuaContext::InitCore() {
 	sol::table core = state.create_named_table("core");
 
 	core.set_function("Log", [&](sol::this_state luaState, sol::object value) {
-		sol::state_view currState = {luaState};
-		sol::protected_function toString = currState["tostring"];
-		sol::protected_function_result result = toString(value);
+		std::string text = "";
+		if (value.get_type() == sol::type::string){
+			text = value.as<std::string>();
+		} else {
+			Logger::Log(Logger::ERROR, "Lua, you cant log anything except strings");
 
-		if (!result.valid()) {
-			sol::error error = result;
-			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
 			return;
 		}
 
-		Logger::Log(Logger::LUA, "{}", result.get<std::string>());
+		Logger::Log(Logger::LUA, "{}", text);
 	});
 
 	core.set_function("LoadScene", [&](sol::this_state luaState, sol::object value) {
-		sol::state_view currState = {luaState};
-		sol::protected_function toString = currState["tostring"];
-		sol::protected_function_result result = toString(value);
+		std::string text = "";
+		if (value.get_type() == sol::type::string){
+			text = value.as<std::string>();
+		} else {
+			Logger::Log(Logger::ERROR, "Lua, scene names must be string");
 
-		if (!result.valid()){
-			sol::error error = result;
-			Logger::Log(Logger::ERROR, "Lua tostring failed: {}", error.what());
+			return;
 		}
 
-		ServiceLocator::Get<SceneManager>().SetActiveScene(result.get<std::string>());
+		ServiceLocator::Get<SceneManager>().SetActiveScene(text);
 	});
 }
 

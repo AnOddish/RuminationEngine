@@ -5,9 +5,9 @@ return {
         local position = trans:get("position")
         local speed = entity:get_component("Speed"):get("speed")
         if Input.IsActionHeld("Left") then
-            position.x = position.x - speed * dt
-        elseif Input.IsActionHeld("Right") then
             position.x = position.x + speed * dt
+        elseif Input.IsActionHeld("Right") then
+            position.x = position.x - speed * dt
         end
         trans:set("position", position)
     end
